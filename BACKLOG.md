@@ -27,6 +27,7 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 | 14 | ~~**U** Arbeitshefte stringenter (U1–U3)~~ | mittel | freigegeben in 0.42.0 (27.11.2026) |
 | 15 | **T** Basis-Arbeitsblätter überarbeiten | mittel | **erledigt** in 0.43.0 (28.11.2026) |
 | 16 | **V** Drucken auf iPad und iPhone | klein | **erledigt** in 0.44.0 (28.11.2026) |
+| 18 | **X** Blätter und Hefte abwechslungsreicher, Sachaufgaben, Taschenrechner, Deutsch L10–L12 | groß | in Arbeit (29.11.2026 nachts), erster Stand in der Testversion |
 | 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | 2. Versuch in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
 
 Alternative: B zuerst als schneller Gewinn, während Stefan den Basis-Test ausprobiert.
@@ -481,3 +482,32 @@ Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
 **Stefan 29.11.2026, 00:51:** „jetzt stimmt es“ (Vorschau auf dem iPad). **00:56:** „der Lernstandsbericht kann auch ein PDF bekommen“ → gebaut (alle vier Berichtsarten).
 
 **Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Lernstandsbericht als PDF: gebaut 29.11.2026.
+
+## X: Blätter und Hefte didaktisch abwechslungsreicher (Stefan, 29.11.2026 nachts)
+
+Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohne Zehnerübergang“ bringt 5 + 13 (Zwerg- und Riesenaufgaben, Tauschaufgaben als Zwischenschritt); Zählen nur in Einerschritten (auch 20, 18, 16 … oder 900, 910, 920 …); „Unterschiede bestimmen“: „mit Materialbildern“ wirkungslos, Zahlenstrahl immer 0–1000 statt Ausschnitt; Themenhefte eintönig; Frage, ob man Zahlbegriff und Rechnen so trennen kann. Bitte um ein umfangreiches Review.
+
+**Review:** Claude-Doc „Stufenweise – Review: Arbeitsblätter und Hefte abwechslungsreicher“ (https://claude.ai/artifact/VD8UG6pf3WbdRHj7VEF7dB) mit Bestandsaufnahme (61 Übungsblätter, 33 mit nur einer Aufgabenform), Grundsätzen (Blöcke, Auftrag einmal je Block, Päckchen, Material planmäßig zurücknehmen), Vorschlägen je Bereich, Zahlbegriff ↔ Rechnen (fürs Testen trennen, fürs Üben verzahnen), Heft-Rhythmus mit Seitenarten, 3 Entwurfsbildern und 8 Fragen. Auch bemerkt: Test R2 nutzt Riesenaufgaben (11 … 15 + b), das Blatt dazu mischt beliebige Aufgaben ohne Übergang.
+
+**Status:** in Arbeit seit 29.11.2026, 01:38 (Stefan: „Also, leg los. Bau das alles in Entwicklung.“; 02:09: „Bau alles. Ich möchte einfach ausprobieren.“).
+
+**Entscheidungen (Stefan, 29.11.2026):**
+- Häkchen im Review-Doc = gewünscht. Keine Häkchen-Listen mehr in Docs (durchgestrichen verwirrt).
+- Zwerg und Riese einmal mit eigener Darstellung erklären (Erklärkasten oben). Zwerg/Riese, Tausch- und Umkehraufgaben sind verschiedene Dinge, nicht mischen. „Für alles kann man sich Zeit lassen.“
+- Layout von Zahlenfolgen und Rechnungen ruhig und klar, nichts rutscht in zwei Zeilen.
+- Unterschiede: Häkchen „mit Materialbildern“ ausblenden. Grundlagen: so nehmen, Stefan prüft später.
+- 02:00: Didaktisch schrittweise: Umkehr- und Zwerg/Riese-Aufgaben auch komplett selbst schreiben; Muster erkennen; Summanden selbst zeichnen. Sachaufgaben im Ablauf Frage – Rechnung (Kästchenfeld) – Antwort (Zeile mit Lineatur); eigenes Sachaufgaben-Heft; „Unterschiede mit Geld“ sind auch Sachaufgaben. Vorbild „Fördern Inklusiv“, „Matherad“ (Aufbau, nicht Inhalte).
+- 02:01 neu: Rechnen mit dem Taschenrechner als Thema; eigenes Sachaufgaben-Heft.
+- 02:08: Zwei Schüler haben alle Lesestufen: längere Texte, anspruchsvollere Themen, schwierigere Wörter, Grammatik (Sätze umstellen); Lesetest erweitern.
+- 02:21: prüfen, ob der Mathe-Test an die neuen Inhalte angepasst werden muss.
+
+**Gebaut (erster Stand, Testversion):**
+- X1 Blöcke: gleiche Aufgabenart zusammen, Auftrag einmal als Block-Überschrift; Auswahl in ganzen Reihen je Art.
+- X2 Plus/Minus „Aufgaben“: einzeln · Zwerg und Riese · Tausch · Umkehr · Nachbar · Päckchen · Sachaufgaben, je mit Erklärkasten und Stufe 1–3; Bild oder selbst zeichnen.
+- X3 Zählen in Schritten (1/2/5/10/100, gemischt), Strahl-Ausschnitt mit Bögen; Zahlenstrahl ab 100 als Ausschnitt, Nachbarzehner/-hunderter; strukturierte Mengen bis 20.
+- X4 Unterschiede ohne Materialbilder, Strahl-Ausschnitt um beide Zahlen, Sachaufgaben im Ablauf Frage – Rechnung – Antwort.
+- Neu: Blatt „Sachaufgaben“ (dazu, weg, ergänzen, vergleichen, einkaufen, gemischt; Stufe 1–3) und Heft-Bereich „Sachaufgaben“ (SA1–SA7).
+- Neu: Blatt „Rechnen mit dem Taschenrechner“ (Tasten, Geld und Komma, große Zahlen, prüfen) und Heft-Bereich „Taschenrechner“ (TR1–TR4).
+- Neu: Lesen L10 Schwierige Wörter, L11 Sätze untersuchen (Satzzeichen, Verb, Nomen, Umstellprobe, Vergangenheit, Mehrzahl), L12 Anspruchsvolle Texte (7 Sachtexte/Berichte). Lesetest geht bis L12; Blätter und Heft-Kapitel dazu.
+
+**Noch offen:** X5 Seitenrhythmus im Heft und Zahlbegriff-Brücken, „Rechne und male“, X6 Deutsch-Blöcke (L3/W1/W2/W5/P1/P2), X7 Uhr/Geld/Einmaleins/Zerlegen/Über10-Varianten. Mathe-Test: Vorschlag in `claude/uebergabe.md` (noch nicht umgesetzt).
