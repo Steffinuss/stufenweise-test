@@ -85,7 +85,7 @@ main{padding:12px 18px 12px 10px;height:100%;min-height:0;min-width:0;display:fl
 .equation .res.ok{color:var(--ok);border-bottom-color:transparent}
 .equation .eq-slot{border-bottom:0;padding:0;vertical-align:middle;position:relative;top:-.15em}
 .equation .eq-in{width:calc(var(--w)*.68em + .5em);font:inherit;font-size:1em;text-align:center;padding:0 .1em;line-height:1.1;border:3px dashed #cfc6b4;border-radius:12px;background:#fff;color:var(--ink);height:1.3em;vertical-align:middle}
-.equation .eq-in:focus{border-style:solid;border-color:var(--focus);outline:none}
+.equation .eq-in:focus{border-style:solid;border-color:var(--focus);outline:none}.equation .eq-in.way::placeholder{color:#b9b2a6;opacity:1}
 .equation .eq-check{min-height:0;height:1.3em;width:1.4em;padding:0;margin-left:.25em;vertical-align:middle;position:relative;top:-.1em;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
 .equation .eq-check svg{width:.65em;height:.65em}
 .say{min-height:46px;min-width:46px;padding:6px;border-radius:50%}
@@ -109,6 +109,8 @@ html{overscroll-behavior:none;touch-action:manipulation}
 .nl-zoom button:disabled{opacity:.35}
 .hint{font-size:17px;text-align:center;line-height:28px;min-height:28px;margin:6px 0 4px;color:var(--ink);font-weight:700}
 .hint.warn{color:var(--warn)}
+.workspace.fb-top>#prompt{display:none}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:29px;font-size:20px}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:3}
+.workspace.fb-top>#hint.warn::before,.workspace.fb-top>#hint.bad::before{content:'↻';margin-right:8px;font-size:24px}.workspace.fb-top>#hint.good::before,.workspace.fb-top>#hint.ok::before{content:'✓';margin-right:8px;font-size:24px}
 .hint.good{color:var(--ok)}
 .controls{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;min-height:66px;padding-top:6px}
 .controls .sep{width:2px;border-radius:2px;background:var(--line);margin:6px 2px}
@@ -307,7 +309,7 @@ body.screening .toolbar{visibility:hidden}
 .mx:disabled{opacity:1}
 .mx-legend{margin-top:2px}
 .zone{border-top:1px solid var(--line);padding-top:8px}
-.zone:first-of-type{border-top:0;padding-top:0}
+.zone:first-of-type{border-top:0;padding-top:0}.zone.z-later{opacity:.75}.z-prio{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:14px;font-weight:600;color:var(--muted)}.z-prio input{width:20px;height:20px;accent-color:var(--dark)}
 .zone p{margin:4px 0;font-size:15px;line-height:1.45}
 .zone .why{background:#f7f3ea;border-radius:10px;padding:8px 10px}
 .zone .analog{color:var(--muted)}
@@ -738,7 +740,7 @@ body.class-mode #controls button{min-height:58px}
 .home-names button b{width:64px;height:64px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
 .home-names .guest b{background:#cfc6b4}
 .home-cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:260px;min-height:150px;padding:18px 20px;text-align:left;border:3px solid #f6d6a8;background:#fffaf2}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:260px;min-height:150px;padding:18px 20px;text-align:left;border:3px solid #f6d6a8;background:#fffaf2;position:relative}.home-card .hc-sym{position:absolute;top:12px;right:16px;font-size:30px;line-height:1;font-weight:700;color:#9a5a10}.home-card .hc-sym small{font-size:15px}.home-card .hc-sym svg{width:30px;height:30px}.home-card .hc-subj{padding-right:48px}
 .home-card .hc-subj{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#9a5a10}
 .home-card .hc-title{font-size:22px;font-weight:700;line-height:1.2;flex:1}
 .home-card .hc-go{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--dark)}
@@ -746,7 +748,9 @@ body.class-mode #controls button{min-height:58px}
 .home-subj{display:flex;gap:16px}
 .home-subj button{width:180px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:22px;font-weight:700}
 .home-subj b{font-size:34px}
-.home-switch{margin-top:8px;font-size:15px;color:var(--muted)}
+.home-switch{margin-top:8px;font-size:15px;color:var(--muted)}.home-switch.hs-top{margin:-8px auto 0}
+/* Startseiten-Assistent: leere Hinweis- und Knopfleiste unten nicht mitzählen, damit alles auf den iPad-Bildschirm passt (Ü6) */
+.workspace:has(> #stage > .home.wz) > #hint:empty,.workspace:has(> #stage > .home.wz) > #controls:empty{display:none}
 button.brand{background:none;box-shadow:none;border:0;padding:4px 0 2px;min-height:0;cursor:pointer}
 /* PIN */
 .pin-dlg{width:min(340px,92vw)}
@@ -1635,6 +1639,7 @@ async function flip(root, before){
 function setHint(text, tone=''){
   if(typeof fokusSync === 'function') queueMicrotask(fokusSync);
   const h = $('#hint'); h.className = 'hint' + (tone ? ' ' + tone : '');
+  h.closest('.workspace')?.classList.remove('fb-top');   /* nur Antwort-Rückmeldungen stehen oben (fbTop) */
   if(typeof picMode === 'function' && picMode() && !['diag', 'home', 'map'].includes(app.mode)){
     /* Bildmodus: ein großes Zeichen; der Satz steht klein darunter für Erwachsene */
     const sym = tone === 'ok' || tone === 'good' ? '<span class="pic-fb ok" aria-hidden="true">✓</span>' : tone === 'bad' ? '<span class="pic-fb bad" aria-hidden="true">↻</span>' : '';
@@ -1756,14 +1761,15 @@ function guideOf(subj){
     g.addZrs = addZrs;
     if(gm === 'plus'){
       if(!axHas('R') && [...allow].some(k => /^M\|\d+\|(IV|V)$/.test(k))){ modes.add('add'); modes.add('sub'); }
-      if([...allow].some(k => /^M\|(100\|(IV|V)|1000\|)/.test(k))) modes.add('times');
-      if([...allow].some(k => /^M\|1000\|/.test(k))) modes.add('written');
+      // Einmaleins und Schriftlich aus dem Zahlenraum nur ohne Rechentest; sonst entscheiden R6/R7 (Prüfung 05.12.2026, Ü5)
+      if(!axHas('R') && [...allow].some(k => /^M\|(100\|(IV|V)|1000\|)/.test(k))) modes.add('times');
+      if(!axHas('R') && [...allow].some(k => /^M\|1000\|/.test(k))) modes.add('written');
       const mx = Math.max(10, ...zrs); for(const r of RANGES) if(r <= mx) zrs.add(r);
     }
     if(!axHas('M')){ MATH_RAIL.forEach(x => modes.add(x)); RANGES.forEach(r => zrs.add(r)); }
     g.modes = modes; g.zrs = zrs;
   }
-  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX') return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
+  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX' || PRACT_INFO[l]) return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
   g.first = ax => { const lv = {L:L_LEVELS, W:W_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS}[ax]; return lv.find(l => g.zones.has(`${ax}|${l}`)) || [...lv].reverse().find(l => g.lvlOk(l)) || lv[0]; };
   g.axVisible = ax => !axHas(ax) ? gm !== 'zone' : [...allow].some(k => k.startsWith(ax + '|'));
   return g;
@@ -2043,10 +2049,11 @@ function countCheck(){
   t.tries = (t.tries || 0) + 1; const v = Number(g.value);
   if(v === t.a){
     logAttempt({mode:'count', range:app.range, task:String(t.a), ok: t.tries === 1, tries:t.tries});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
+    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); fbTop(); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
   } else {
     const et = errorType(v, t.a); noteError('count', et); t.check = 'no';
-    setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select();
+    if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay([h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
+    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); } fbTop();
   }
 }
 
@@ -2168,7 +2175,7 @@ function taskPrompt(t){
   if(t.view === 'line') return app.mode === 'number' ? (t.find ? 'Schätze: Wo liegt die Zahl? Tippe auf den Zahlenstrahl.' : 'Hier liegt die Zahl auf dem Zahlenstrahl.') : app.mode === 'add' ? `Springe von ${t.a} aus ${t.b} weiter. Wo landest du?` : `Springe von ${t.a} aus ${t.b} zurück. Wo landest du?`;
   if(countOn(t) && t.check !== 'ok') return t.a < 10 ? 'Wie viele sind es? Zähle nach.' : t.a < 100 ? 'Wie viele sind es? Zähle die Zehner und die Einer.' : 'Wie viele sind es? Zähle die Hunderter, Zehner und Einer.';
   if(app.mode === 'number') return (app.range < 10 || t.a < 10) && !countOn(t) ? 'Wie viele sind es? Zähle nach.' : `Die Zahl ist gelegt. ${ex ? 'Bündle oder entbündle' : 'Tausche um'}: Die Menge bleibt gleich.`;
-  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `10 Einer = 1 Zehner. ${ex ? 'Bündle' : 'Tausche'} die Einer.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `10 Zehner = 1 Hunderter. ${ex ? 'Bündle' : 'Tausche'} die Zehner.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
+  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
   if(t.done) return 'Die durchgestrichenen Teile sind weg. Wie viele bleiben übrig?';
   return settings.subMode === 'self' ? `Nimm ${t.b} weg. Tippe die Teile an und drücke „Wegnehmen“.` : `Nimm ${t.b} weg.`;
 }
@@ -2325,6 +2332,7 @@ function selectionHelp(ps){
   if(!ps.length){
     /* einfache Sprache: nur sagen, was jetzt dran ist */
     const rows = app.mode !== 'number' ? task()?.rows || [] : [];
+    if(app.mode === 'add' && task()?.done) return '';   /* steht schon oben im Auftrag – nur ein Hinweis (Prüfung 05.12.2026, Ü3) */
     if(rows.some(r => countKind(r, 'e') >= 10)) return 'Tippe 10 Einer an. Dann werden sie zu 1 Zehner.';
     if(rows.some(r => countKind(r, 'z') >= 10)) return 'Tippe 10 Zehner an. Dann werden sie zu 1 Hunderter.';
     return `Tippe 10 Einer${tens} an – oder 1 ${app.range >= 100 ? 'Zehner oder Hunderter' : 'Zehner'} zum Zerlegen.`;
@@ -2499,6 +2507,26 @@ function boardTap(n){
   if(ok) celebrate($('#stage .hb-c.fb-ok'));
 }
 function tbJump(t, d){ const p = tbPos(t), q = p + d; if(q < (app.mode === 'sub' ? 0 : 1) || q > app.range){ setHint(q > app.range ? `Weiter als ${app.range} geht es nicht.` : 'Kleiner als 0 geht es nicht.', 'warn'); return; } t.bpath.push(q); t.bview = null; renderWork(); }
+/* „Zeig mir den Weg“: Nach dem zweiten Fehlversuch zeigt die App den Rechenweg und das Ergebnis grau im Feld;
+   das Kind tippt es selbst ein, so endet jede Aufgabe mit einem richtigen Schritt (zählt nicht als „gleich richtig“).
+   Prüfung 05.12.2026, Ü2 (Stefan 06.12.: bauen). */
+/* Rechnen mit Feld oben: Rückmeldung zur Antwort direkt unter der Rechnung statt unten (Prüfung 05.12.2026, Ü1) */
+function fbTop(){ if(['add', 'sub', 'number', 'times'].includes(app.mode) && $('#hint').textContent) $('#hint').closest('.workspace')?.classList.add('fb-top'); }
+function wayText(mode, a, b){
+  const res = mode === 'add' ? a + b : mode === 'sub' ? a - b : a*b, steps = [];
+  if(mode === 'times') return a <= 10 ? `${Array(a).fill(b).join(' + ')} = ${res}` : `${a} · ${b} = ${res}`;   /* 6 · 5 = 5 + 5 + 5 + 5 + 5 + 5 */
+  const sg = mode === 'add' ? 1 : -1, op = mode === 'add' ? '+' : '−';
+  let x = a; const parts = [Math.floor(b/100)*100, Math.floor(b % 100/10)*10, b % 10];
+  parts.forEach((d, i) => { if(!d) return;
+    if(i === 2){ const r = x % 10, toTen = sg > 0 ? (10 - r) % 10 : r;
+      if(toTen && d > toTen){ steps.push(`${x} ${op} ${toTen} = ${x + sg*toTen}`); x += sg*toTen; d -= toTen; } }
+    steps.push(`${x} ${op} ${d} = ${x + sg*d}`); x += sg*d; });
+  return steps.length > 1 ? steps.join(', ') : `${a} ${op} ${b} = ${res}`;
+}
+function showWay(text, res){
+  const g = $('#guess'); if(g){ g.value = ''; g.placeholder = String(res); g.classList.add('way'); g.focus?.(); }
+  setHint(`So geht es: ${text}. Tippe ${res} ein.`, 'warn');
+}
 function checkGuess(){
   if(app.mode === 'number') return countCheck();
   const t = task(), g = $('#guess'); if(!g || g.value.trim() === '') { g?.focus(); return; }
@@ -2507,11 +2535,11 @@ function checkGuess(){
   if(Number(g.value) === res){
     const tr = transitions(app.mode, t.a, t.b);
     logAttempt({mode:app.mode, range:app.range, task:`${t.a} ${MODES[app.mode].sym} ${t.b}`, ok: t.tries === 1, tries:t.tries, ten:tr.ten, hundred:tr.hundred, view:t.view});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); celebrate($('#equation .res'));
+    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); fbTop(); celebrate($('#equation .res'));
     speak(`Richtig! ${t.a} ${app.mode === 'add' ? 'plus' : 'minus'} ${t.b} gleich ${res}.`);
   } else {
     const ctx = {mode:app.mode, a:t.a, b:t.b}, et = errorType(Number(g.value), res, ctx); noteError(app.mode, et);
-    t.check = 'no'; setHint(errHint(et, ctx), 'warn'); g.select();
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); } fbTop();
   }
 }
 
@@ -3587,11 +3615,11 @@ function timesCheck(){
   if(Number(g.value) === t.a*t.b){
     logAttempt({mode:'times', task:`${t.a} · ${t.b}`, row:t.b, ok: t.tries === 1, tries:t.tries, help: !!(t.help || t.bundle || t.pic), view: tmKopf() && !t.pic ? 'kopf' : 'bild'});
     tmTrack(t.tries === 1);
-    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); celebrate($('#equation .res'));
+    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); fbTop(); celebrate($('#equation .res'));
     speak(`Richtig! ${t.a} mal ${t.b} gleich ${t.a*t.b}.`);
   } else { const v = Number(g.value), res = t.a*t.b, ctx = {mode:'times', a:t.a, b:t.b}, et = errorType(v, res, ctx); noteError('times', et);
     const near = et === 'rechenart' ? errHint(et, ctx) : v === res - t.b || v === res + t.b ? `Fast! Das ist eine Reihe zu ${v < res ? 'wenig' : 'viel'}. Zähle die Reihen.` : et === 'dreher' ? ERR_HINT.dreher : 'Noch nicht. Zähle die Reihen noch einmal.';
-    t.check = 'no'; setHint(near, 'warn'); g.select(); }
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } fbTop(); }
 }
 function timesControl(btn){
   const t = app.times;
@@ -4463,8 +4491,8 @@ function moneyCheck(){
     setHint(msg, 'good'); celebrate($('#equation .res') || $('#equation .money-amt')); speak(msg.split(' Es geht')[0]);
   } else {
     m.check = 'no';
-    const msg = sum < m.target ? 'Das ist noch zu wenig.' : 'Das ist zu viel.';
-    setHint(msg, 'warn'); speak(msg);
+    const msg = sum < m.target ? 'Das ist noch zu wenig.' : 'Das ist zu viel.', best = m.tries >= 2 ? greedy(m.target, moneyDenoms()) : null;
+    if(best) setHint(`${msg} So geht es: ${best.map(denomLabel).join(' + ')} = ${fmtMoney(m.target)}.`, 'warn'); else setHint(msg, 'warn'); speak(msg);   /* Weg nach dem 2. Versuch (Ü2) */
   }
 }
 function moneyControl(btn){
@@ -6263,7 +6291,7 @@ function mInfo(zr, l){
         analog: zr <= 20 ? 'Mengen im Zehnerfeld oder Eierkarton legen; Würfelbilder und Fingerbilder blitzschnell zeigen' : zr === 100 ? 'Mengen in 10er-Kartons verpacken (Eierkartons, Schraubenboxen); Geld mit Scheinen statt Münzen abzählen' : 'Lager-Inventur: Paletten (100), Kartons (10) und einzelne Teile zählen; Beträge mit 100-€-, 10-€- und 1-€-Spielgeld legen'},
     IV: {kann:`ergänzt ${zr <= 20 ? `bis ${zr}` : zr === 100 ? 'bis zum nächsten Zehner und bis 100' : 'bis zum nächsten Hunderter und bis 1000'} und nutzt den Zusammenhang von Plus und Minus`,
         ziel:`ergänzt ${zr <= 20 ? `Zahlen bis ${zr}` : zr === 100 ? 'zweistellige Zahlen bis zum nächsten Zehner und bis 100' : 'dreistellige Zahlen bis zum nächsten Hunderter und bis 1000'}, zunächst mit Material, und findet zu Minus-Aufgaben die passende Plus-Aufgabe`,
-        offer: zr <= 100 ? {text:`Wechselgeld durch Ergänzen bestimmen (Geld, ${Z} €)`, set:{mode:'money', msub:'change', mrange:zr === 10 ? 10 : zr, cents:false}} : {text:'Ergänzen bis zum nächsten Hunderter am Zahlenstrahl (Plus bis 1000)', set:{mode:'add', range:1000, view:'line'}},
+        offer: zr <= 100 ? {text:`Ergänzen: Wie viele fehlen bis ${zr}? (Zahlen)`, set:{mode:'read', lvl:'ME' + zr}} : {text:'Ergänzen bis zum nächsten Hunderter am Zahlenstrahl (Plus bis 1000)', set:{mode:'add', range:1000, view:'line'}},
         analog:`Ein- und Auspacken: „Wie viele fehlen, bis der Karton voll ist?“; Wechselgeld am Schulkiosk durch Hochzählen`},
     V: {kann:`bestimmt Unterschiede zwischen Zahlen ${Z} und erkennt gleichbleibende Unterschiede`,
         ziel:`bestimmt den Unterschied zwischen zwei Zahlen ${Z} und nutzt gleichbleibende Unterschiede beim Rechnen`,
@@ -6278,7 +6306,7 @@ const S_INFO = {
   S2:{name:'Bündeln mit Material', kann:'bündelt und entbündelt mit Material (10 Einer = 1 Zehner)', ziel:'bündelt und entbündelt Zehner und Einer mit Material und bestimmt auch Darstellungen wie 2 Z und 14 E',
       offer:{text:'Umtauschen mit Material (Zahlen, Bündeln)', set:{mode:'number', range:100, view:'material'}}, analog:'Geld wechseln (10 × 1 € gegen 10 €); Schrauben in Tütchen zu 10 bündeln und wieder öffnen'},
   S3:{name:'Bündeln ohne Material', kann:'versteht Zehner und Einer auch ohne Material, auch bei Darstellungen wie 4 Z und 13 E', ziel:'löst Stellenwertaufgaben wie „4 Zehner und 13 Einer“ ohne Material',
-      offer:{text:'Plus bis 100 mit Zehnerübergang am Zahlenstrahl (Plus)', set:{mode:'add', range:100, view:'line', ten:'with'}}, analog:'Kopfrechnen mit Geld: „4 Zehner und 13 Einzelne – wie viel Euro?“; Zehnerübergänge mit dem Rechenrahmen'},
+      offer:{text:'Zehner und Einer ohne Material: 4 Zehner und 13 Einer (Stellenwert)', set:{mode:'read', lvl:'S3'}}, analog:'Kopfrechnen mit Geld: „4 Zehner und 13 Einzelne – wie viel Euro?“; Zehnerübergänge mit dem Rechenrahmen'},
   S4:{name:'Hunderter, Zehner, Einer', kann:'versteht die Beziehungen zwischen Hundertern, Zehnern und Einern, auch bei nicht gebündelten Darstellungen', ziel:'bündelt Zehner zu Hundertern und bestimmt die Gesamtzahl der Zehner in dreistelligen Zahlen (340 hat 34 Zehner)',
       offer:{text:'Zahlen bis 1000 legen und umtauschen (Zahlen, Material)', set:{mode:'number', range:1000, view:'material'}}, analog:'Geld: 23 Zehn-Euro-Scheine gegen Hunderter tauschen; Schrauben in Kartons zu 10 und Kisten zu 100 packen'}
 };
@@ -6876,6 +6904,37 @@ const Z_INFO = {
 };
 for(const [k, v] of Object.entries(Z_INFO)){ v.offer = {text:`Zehnerpartner: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, M 2.1.1.3 Operationen (Zahlzerlegung, Zehnerübergang)'; }
 const zOther = (p, n) => { const o = new Set([p]); for(const x of shuffle([p + 1, p - 1, n, p + 2, p - 2])) if(x >= 0 && x <= 10 && o.size < 3) o.add(x); return [...o].map(String); };
+/* Zusätzliche Übungen im Lese-/Aufgabenmodus, passend zur Förderzone (Prüfung 05.12.2026, T4):
+   S3 = Zehner und Einer ohne Material (4 Zehner und 13 Einer); ME10/ME20/ME100 = Niveau IV: Ergänzen (Teil-Ganzes).
+   Immer erlaubt in der geführten Oberfläche (g.lvlOk), Fach Mathe. */
+const PRACT_INFO = {
+  S3:{name:'Zehner und Einer ohne Material', short:'ohne Material'},
+  ME10:{name:'Ergänzen bis 10', short:'bis 10'},
+  ME20:{name:'Ergänzen bis 20', short:'bis 20'},
+  ME100:{name:'Ergänzen bis 100', short:'bis 100'}
+};
+const PRACT_ITEMS = {
+  S3: [
+    () => { const z = rnd(2, 7), e = rnd(11, 18); return {kern:true, type:'input', text:`${z} Zehner und ${e} Einer`, prompt:'Welche Zahl ist das?', fields:[z*10 + e], label:`${z} Z und ${e} E`, tip:'Noch nicht. 10 Einer sind 1 Zehner.'}; },
+    () => { const z = rnd(3, 8), e = rnd(1, 8), n = z*10 + e; return {type:'input', text:`${n} = ${z - 1} Zehner und ? Einer`, prompt:'Wie viele Einer?', fields:[e + 10], label:`${n} = ${z - 1} Z und _ E`, tip:'Noch nicht. Ein Zehner ist zu 10 Einern geworden.'}; },
+    () => { const z = rnd(3, 9); return {type:'input', text:`${z*10} Einer = ? Zehner`, prompt:'Wie viele Zehner?', fields:[z], label:`${z*10} E in Z`, tip:'Noch nicht. Immer 10 Einer sind 1 Zehner.'}; },
+    () => { const z = rnd(2, 6), e = rnd(11, 16), n = z*10 + e; return mkChoice({prompt:`Welche Zahl ist ${z} Zehner und ${e} Einer?`, label:`${z} Z ${e} E wählen`, tip:'Noch nicht. 10 Einer sind 1 Zehner.'}, [String(n), String(z*10 + e - 10), `${z}${e}`]); }
+  ],
+  ME10: [
+    () => { const n = rnd(1, 9); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 10), text:`${n} + ? = 10`, prompt:'Wie viele fehlen bis 10?', fields:[10 - n], label:`${n} + _ = 10`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
+    () => { const t = rnd(5, 10), n = rnd(1, t - 1); return {type:'input', text:`${n} + ? = ${t}`, prompt:`Wie viele fehlen bis ${t}?`, fields:[t - n], label:`${n} + _ = ${t}`, tip:'Noch nicht. Zähle von der kleinen Zahl weiter.'}; }
+  ],
+  ME20: [
+    () => { const n = rnd(11, 19); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 20), text:`${n} + ? = 20`, prompt:'Wie viele fehlen bis 20?', fields:[20 - n], label:`${n} + _ = 20`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
+    () => { const t = rnd(13, 20), n = rnd(11, t - 1); return {type:'input', text:`${n} + ? = ${t}`, prompt:`Wie viele fehlen bis ${t}?`, fields:[t - n], label:`${n} + _ = ${t}`, tip:'Noch nicht. Schau nur auf die Einer.'}; },
+    () => { const n = rnd(2, 9); return {type:'input', text:`${n} + ? = 20`, prompt:'Wie viele fehlen bis 20?', fields:[20 - n], label:`${n} + _ = 20`, tip:'Noch nicht. Erst bis 10, dann noch 10.'}; }
+  ],
+  ME100: [
+    () => { let z, e; do { z = rnd(2, 8); e = rnd(1, 9); } while(z === e); return {kern:true, type:'input', svg: materialSvg(z, e), text:`${z*10 + e} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - z*10 - e], label:`${z*10 + e} + _ = 100 (Material)`, tip:'Noch nicht. Erst bis zum nächsten Zehner, dann bis 100.'}; },
+    () => { const z = rnd(1, 8); return {type:'input', text:`${z*10} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - z*10], label:`${z*10} + _ = 100`, tip:'Noch nicht. Zähle die Zehner bis 100.'}; },
+    () => { let z, e; do { z = rnd(2, 8); e = rnd(1, 9); } while(z === e); const n = z*10 + e; return {type:'input', text:`${n} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - n], label:`${n} + _ = 100`, tip:'Noch nicht. Erst bis zum nächsten Zehner, dann bis 100.'}; }
+  ]
+};
 const Z_ITEMS = {
   Z1: [
     () => { const n = rnd(1, 9); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 10), text:`${n} + ? = 10`, prompt:'Wie viele fehlen bis 10?', fields:[10 - n], label:`Zehnerfeld: ${n} + _ = 10`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
@@ -7193,9 +7252,16 @@ function inferCells(pid, subj){
     const r3 = m['R|R3'], z3 = m['Z|Z3']; if(r3 && r3.quelle !== 'abgeleitet' && !isOk(r3.status) && (!z3 || z3.quelle === 'abgeleitet')) setCell(pid, 'Z|Z3', {status:r3.status, quelle:'abgeleitet', sum:'aus Rechnen R3 (Zehnerübergang bis 20) übernommen'});
     if(rOk.length){ const rDate = Math.max(...rOk.map(c => c.date || 0)); Z_LEVELS.forEach(l => { const k = `Z|${l}`, c = m[k]; if(!c || c.quelle === 'abgeleitet' || (!isOk(c.status) && (c.date || 0) < rDate)) setCell(pid, k, {status:'erreicht', quelle:'abgeleitet', sum:'aus dem Zehnerübergang (R3) abgeleitet'}); }); }
   } else if(subj === 'W') line(W_LEVELS.map(l => `W|${l}`));
-  else if(subj === 'L'){ line(L_LEVELS.map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
+  else if(subj === 'L'){ line(L_LINE().map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
 }
 /* ---------- Adaptive Testpläne (Generatoren: liefern die nächste Zelle, lesen das Ergebnis aus d.res) ---------- */
+/* Material-Nachtest nur an der Stufe, die Förderzone wird: direkt über einer erreichten Rechenstufe (oder R1, R7).
+   Sonst sucht der Test ohnehin tiefer weiter – vorher kamen bis zu 12 falsche Aufgaben hintereinander (T1). */
+function matHere(d){
+  const l = d.key.slice(2), i = R_LEVELS.indexOf(l); if(i <= 0 || l === 'R7') return true;
+  const k = `R|${R_LEVELS[i - 1]}`, below = k in d.res ? d.res[k] : (matrixOf(d.pid)[k]?.quelle !== 'abgeleitet' ? matrixOf(d.pid)[k]?.status : null);
+  return isOk(below) || !!d.kurz || !!d.re;
+}
 function* tst(d, key){ if(!(key in d.res)) yield key; return d.res[key]; }
 function* mathPlan(d){
   const m = matrixOf(d.pid);
@@ -7224,8 +7290,10 @@ function* mathPlan(d){
     if(isOk(s)) yield* tst(d, `M|${ZR[highPass]}|V`);
     else if(highPass > 0){ const s2 = yield* tst(d, `M|${ZR[highPass - 1]}|IV`); if(isOk(s2)) yield* tst(d, `M|${ZR[highPass - 1]}|V`); }
   }
-  // 3b. Rechnen: Plus und Minus, Start passend zum sicheren Zahlenraum (binäre Suche), danach Einmaleins
-  {
+  // 3b. Rechnen: Plus und Minus, Start passend zum sicheren Zahlenraum (binäre Suche), danach Einmaleins.
+  //     Erst, wenn Zahlen bis 10 mindestens Niveau II erreicht sind; sonst ist Rechnen noch keine Förderzone (T2).
+  const okAny = k => isOk(d.res[k] ?? (m[k]?.quelle !== 'abgeleitet' ? m[k]?.status : null));
+  if(['M|10|II', 'M|10|III', 'M|20|II', 'M|20|III', 'M|100|III', 'M|1000|III'].some(okAny)){
     const startR = highPass === null ? 0 : [0, 1, 3, 5][highPass];
     yield* binary(d, R_LEVELS.slice(0, 6).map(l => `R|${l}`), startR);
     if(['R|R4', 'R|R5', 'R|R6'].some(k => isOk(d.res[k]))) yield* tst(d, 'R|R7');
@@ -7267,26 +7335,34 @@ function* mathRePlan(d){
   const rNow = k => d.res[k] ?? matrixOf(d.pid)[k]?.status;
   if(!['R|R3', 'R|R4', 'R|R5', 'R|R6'].some(k => isOk(rNow(k)))) yield* walkUp(d, ['Z|Z1', 'Z|Z2']);
 }
+/* Suche über eine Stufenleiter. Nach oben in kleinen Schritten (+1, +2, +4 …), solange noch nichts misslungen ist;
+   danach und nach unten halbieren. So springt ein Kind nach einem Erfolg nicht gleich weit über sein Können
+   (vorher R1 → R4, L4 → L9; Prüfung 05.12.2026, T1). */
 function* binary(d, keys, start){
-  let lo = -1, hi = keys.length, i = Math.max(0, Math.min(keys.length - 1, start));
+  let lo = -1, hi = keys.length, i = Math.max(0, Math.min(keys.length - 1, start)), step = 1;
   while(hi - lo > 1){
     const s = yield* tst(d, keys[i]);
     if(isOk(s)) lo = i; else hi = i;
-    i = Math.floor((lo + hi + 1)/2); if(i <= lo) i = lo + 1; if(i >= hi) i = hi - 1;
+    if(isOk(s) && hi === keys.length){ i = lo + step; step *= 2; } else i = Math.floor((lo + hi + 1)/2);
+    if(i <= lo) i = lo + 1; if(i >= hi) i = hi - 1;
   }
   return hi;
 }
+/* L11 „Sätze untersuchen“ (Grammatik) ist keine Vorstufe von L12: eigene Zeile, wird nicht abgeleitet und erst
+   getestet, wenn L10 erreicht ist (Prüfung 05.12.2026, T7). */
+const L_LINE = () => L_LEVELS.filter(l => l !== 'L11');
 function* readPlan(d){
-  const m = matrixOf(d.pid), keys = L_LEVELS.map(l => `L|${l}`);
+  const m = matrixOf(d.pid), keys = L_LINE().map(l => `L|${l}`);
   const z = keys.findIndex(k => !isOk(m[k]?.status));
   const hi = yield* binary(d, keys, z > 0 ? z : 3);
+  if(['L|L10', 'L|L12'].some(k => isOk(d.res[k] ?? m[k]?.status)) && !isOk(m['L|L11']?.status)) yield* tst(d, 'L|L11');
   /* Hören P1–P4 (Backlog I): nur, wenn das alphabetische Lesen (L4) noch nicht sicher ist */
-  if(hi <= L_LEVELS.indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
+  if(hi <= L_LINE().indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
   return hi;
 }
 function* writePlan(d){ const m = matrixOf(d.pid), keys = W_LEVELS.map(l => `W|${l}`); const z = keys.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, keys, z > 0 ? z : 2); }
 function* writeRePlan(d){ yield* walkUp(d, W_LEVELS.map(l => `W|${l}`)); }
-function* readRePlan(d){ yield* walkUp(d, L_LEVELS.map(l => `L|${l}`)); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
+function* readRePlan(d){ yield* walkUp(d, L_LINE().map(l => `L|${l}`)); if(matrixOf(d.pid)['L|L11'] && !isOk(matrixOf(d.pid)['L|L11'].status)) yield* tst(d, 'L|L11'); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
 
 /* ---------- Testablauf ---------- */
 app.diag = null;
@@ -7382,7 +7458,7 @@ function diagAnswer(skip){
   d.nItems++;
   let st = TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(d.answers);
   if(!st && d.idx + 1 >= d.items.length) st = d.answers.some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
-  if(st && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm){
+  if(st && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
     /* ohne Material nicht sicher → dieselbe Art mit Material (Stefan 24.11.) */
     d.matPrev = {st, answers: d.answers}; freshNew(); d.items = R_MAT[d.key.slice(2)].map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
     renderDiag(); return;
@@ -7390,7 +7466,10 @@ function diagAnswer(skip){
   if(st){
     let ok = d.answers.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${d.answers.length} richtig`, mat = null, all = d.answers;
     if(d.matPrev){ const P = d.matPrev, pOk = P.answers.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${P.answers.length}, mit Material ${ok} von ${d.answers.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
-    setCell(d.pid, d.key, {status: st, quelle: d.re ? 're-diagnose' : 'test', sum, items: all, obs, ...(mat ? {mat} : {})});
+    /* Bearbeitungszeit als Beobachtung (Regeln bleiben): auf Niveau III ab 15 s „vermutlich einzeln gezählt“, sonst in Mathe ab 30 s (T5) */
+    { const lim = /^M\|\d+\|III$/.test(d.key) ? 15000 : /^[MSRZHUG]\|/.test(d.key) ? 30000 : 0, slow = lim ? all.filter(a => a.ok && a.ms > lim) : [];
+      if(slow.length){ const sec = Math.round(Math.max(...slow.map(a => a.ms))/1000); obs = [...obs, lim === 15000 ? `richtig, aber langsam (bis ${sec} s) – vermutlich einzeln gezählt` : `richtig, aber langsam (bis ${sec} s)`]; } }
+    setCell(d.pid, d.key, {status: st, quelle: d.kurz ? 'selbst' : d.re ? 're-diagnose' : 'test', sum,  /* Kurztest des Kindes ohne Lehrkraft: „selbst geprüft“ (Stefan 06.12.2026, T8) */ items: all, obs, ...(mat ? {mat} : {})});
     d.res[d.key] = st; d.tested.push({key: d.key, status: st, sum});
     clearTimeout(d.timer);
     diagNextCell();
@@ -7601,7 +7680,7 @@ function renderDiag(){
   if(d.warm && d.done){
     const n = d.answers.filter(a => a.ok).length;
     $('#equation').textContent = ''; $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>${n === d.answers.length ? 'Alles richtig – stark!' : n ? 'Gut gemacht!' : 'Danke fürs Mitmachen!'}</h2><div class="intro-card"><ul class="warm-res">${d.answers.map(a => `<li class="${a.ok ? 'ok' : 'todo'}"><b>${a.ok ? '✓' : '↻'}</b>${escHtml(kidTitle(cellInfo(a.key).offer.text))} – ${a.ok ? 'klappt' : 'üben wir weiter'}</li>`).join('')}</ul></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>${n === d.answers.length ? 'Alles richtig – stark!' : n ? 'Gut gemacht!' : 'Danke fürs Mitmachen!'}</h2><div class="intro-card"><ul class="warm-res">${d.answers.map(a => `<li class="${a.ok ? 'ok' : 'todo'}"><b>${a.ok ? '✓' : '↻'}</b>${escHtml(kidOffer(a.key).title)} – ${a.ok ? 'klappt' : 'üben wir weiter'}</li>`).join('')}</ul></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'w-more', ic:'next', label:'Weiter üben', primary:true}) + toolBtn({id:'d-close', ic:'home', label:'Fertig'});
     setHint(''); return;
   }
@@ -7692,11 +7771,11 @@ function diagControl(btn){
 /* ---------- Lehrkraft: Matrix, Förderzone, Begründung, ILEB (Mathe und Lesen) ---------- */
 function cellChip(m, key, label){
   const c = m[key], st = c?.status, cls = !c ? 'na' : st === 'erreicht' ? (c.quelle === 'abgeleitet' ? 'okd' : 'ok') : st === 'teilweise' ? 'pt' : 'no';
-  const sym = !c ? '–' : st === 'erreicht' ? '✓' : st === 'teilweise' ? (c.mat === 'erreicht' ? '½<sup>M</sup>' : '½') : '✗';
-  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}`);
+  const sym = (!c ? '–' : st === 'erreicht' ? '✓' : st === 'teilweise' ? (c.mat === 'erreicht' ? '½<sup>M</sup>' : '½') : '✗') + (c?.quelle === 'selbst' ? '<sup>s</sup>' : '');
+  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : c.quelle === 'selbst' ? ' (selbst geprüft: Kurztest ohne Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}`);
   return `<td><button class="mx ${cls}" data-mx="${key}" title="${escHtml(title)}" aria-label="${escHtml(title)}">${label ?? sym}</button></td>`;
 }
-const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet. Antippen ändert die Einstufung (Lehrkraft).';
+const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet · ˢ selbst geprüft (Kurztest des Kindes ohne Lehrkraft). Antippen ändert die Einstufung (Lehrkraft).';
 function matrixHtml(pid, subj){
   const m = matrixOf(pid);
   if(TESTS[subj]?.matrix) return TESTS[subj].matrix(m);
@@ -8437,10 +8516,11 @@ function zoneCells(pid, subj){
     const rz = first(R_LEVELS.map(l => `R|${l}`)); if(rz) out.splice(Math.min(1, out.length), 0, rz);
     const zp = first(Z_LEVELS.map(l => `Z|${l}`)); if(zp && !isOk(m['R|R3']?.status)) out.splice(Math.min(rz ? 2 : 1, out.length), 0, zp);
   } else if(subj === 'W'){ const w = first(W_LEVELS.map(x => `W|${x}`)); if(w) out.push(w); }
-  else if(subj === 'L'){ const l = first(L_LEVELS.map(x => `L|${x}`)); if(l) out.push(l); }
+  else if(subj === 'L'){ const l = first(L_LINE().map(x => `L|${x}`)); if(l) out.push(l); if(m['L|L11'] && !isOk(m['L|L11'].status) && l !== 'L|L11') out.push('L|L11'); }
   return out;
 }
 function highestIn(m, keys){ let h = null; for(const k of keys) if(isOk(m[k]?.status)) h = k; return h; }
+const PRIO_MAX = 3;
 function zoneReport(pid, subj){
   const name = pid === 'guest' ? 'Das Kind' : (data.profiles.find(p => p.id === pid)?.name || 'Das Kind');
   const m = matrixOf(pid), out = {zones:[], ileb:null, subj};
@@ -8457,6 +8537,14 @@ function zoneReport(pid, subj){
     out.zones.push(z);
   }
   // Lernstand: höchste sichere Stufe je Zeile
+  /* Vorrangige Förderzonen (Stefan 06.12.2026, T3): höchstens PRIO_MAX. Die App schlägt die ersten vor
+     (Zahlbegriff und Rechnen zuerst); hat die Lehrkraft im Lernstand gewählt, gilt ihre Wahl, solange davon noch etwas offen ist.
+     Wirkt auf ILEB (Ziele, Maßnahmen), „Heute für dich“ (erste Zone) und den Heft-Assistenten. */
+  { const P = data.profiles.find(p => p.id === pid), own = P?.prio?.[subj], keys = out.zones.map(z => z.key);
+    let pr = Array.isArray(own) ? own.filter(k => keys.includes(k)) : [];
+    out.prioOwn = pr.length > 0; if(!pr.length) pr = keys.slice(0, PRIO_MAX);
+    out.zones.forEach(z => z.prio = pr.includes(z.key));
+    out.zones.sort((a, b) => (b.prio ? 1 : 0) - (a.prio ? 1 : 0)); }
   const kann = [];
   if(TESTS[subj]?.kann) kann.push(...TESTS[subj].kann(m));
   else if(subj === 'M'){
@@ -8471,13 +8559,14 @@ function zoneReport(pid, subj){
   else if(subj === 'L'){
     const l = highestIn(m, L_LEVELS.map(x => 'L|' + x)); if(l) kann.push(cellInfo(l).kann);
   }
+  const pz = out.zones.filter(z => z.prio), later = out.zones.filter(z => !z.prio);
   const teil = out.zones.filter(z => z.cell?.status === 'teilweise' && z.cell.mat !== 'erreicht').map(z => z.info.name);
   const mitMat = out.zones.filter(z => z.cell?.mat === 'erreicht').map(z => z.info.name);
   out.ileb = {
     lernstand: `${name} ${kann.length ? [...new Set(kann)].join('; ') : TESTS[subj]?.start || 'baut erste Grundlagen auf'}.${teil.length && !TESTS[subj]?.noTeil ? ` Teilweise gelingt: ${teil.join(', ')}.` : ''}${mitMat.length ? ` Mit Material gelingt: ${mitMat.join(', ')}.` : ''}`,
-    ziel: out.zones.map(z => `${name} ${TESTS[subj]?.ziel ? TESTS[subj].ziel(z) : z.info.ziel}.`).join(' '),
-    massnahmen: out.zones.map(z => { const w = matWay(z.key); return w ? `Am Material: ${w.hand.replace(/\.$/, '')}. Im Bild: ${w.bild.replace(/\.$/, '')}. In der App: ${z.info.offer.text}` : `${z.info.offer.text}; analog: ${z.info.analog}`; }).join('. ') + `. Re-Diagnose nach etwa 5 Übungseinheiten.`,
-    bp: [...new Set(out.zones.map(z => z.info.bp))].join('; ')
+    ziel: pz.map(z => `${name} ${TESTS[subj]?.ziel ? TESTS[subj].ziel(z) : z.info.ziel}.`).join(' ') + (later.length ? ` Weitere offene Stufen für später: ${later.map(z => z.info.name).join(', ')}.` : ''),
+    massnahmen: pz.map(z => { const w = matWay(z.key); return w ? `Am Material: ${w.hand.replace(/\.$/, '')}. Im Bild: ${w.bild.replace(/\.$/, '')}. In der App: ${z.info.offer.text}` : `${z.info.offer.text}; analog: ${z.info.analog}`; }).join('. ') + `. Re-Diagnose nach etwa 5 Übungseinheiten.`,
+    bp: [...new Set(pz.map(z => z.info.bp))].join('; ')
   };
   if(subj === 'M' || subj === 'L' || subj === 'W'){ const kl = kisteLine(pid, subj === 'M' ? 'M' : 'D'); if(kl) out.ileb.lernstand += ` ${name} nutzt Hilfen aus der Materialkiste (${kl}).`; }
   if(!out.zones.length){ out.ileb.ziel = `${name} festigt und überträgt das Gelernte auf neue Situationen.`; out.ileb.massnahmen = 'Anwendung im Alltag und in Projekten; nächster Zahlenraum oder anspruchsvollere Texte.'; }
@@ -8511,7 +8600,7 @@ function subjectHtml(pid, subj, rep){
     <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${TESTS[subj]?.buttons ? TESTS[subj].buttons() : `<button class="icon-btn" data-diag="new-${subj}">${icon('target')}<span style="display:inline">${TESTS[subj]?.title({}) || 'Test'}</span></button>`}${rep.zones.length ? `<button class="icon-btn ${since >= 25 ? 'primary' : ''}" data-diag="re-${subj}">${icon('redo')}<span style="display:inline">Re-Diagnose${since >= 25 ? ' empfohlen' : ''}</span></button>` : ''}</div>
     ${rep.zones.length && since ? `<p class="note">${since} Übungsaufgaben seit dem letzten Test.</p>` : ''}</fieldset>`;
   if(rep.zones.length){
-    h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.map((z, i) => `<div class="zone"><p><b>${escHtml(cellLabel(z.key))}</b></p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
+    h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? `<p class="note">${rep.prioOwn ? 'Vorrangig sind die Zonen, die du gewählt hast.' : `Vorrangig sind ${Math.min(PRIO_MAX, rep.zones.length)} Zonen (Vorschlag der App: Zahlen und Rechnen zuerst).`} Sie stehen im ILEB-Vorschlag, unter „Heute für dich“ und im Arbeitsheft; die anderen bleiben als „für später“ sichtbar. Ändern: Häkchen „vorrangig“.${rep.prioOwn ? ` <button class="linkish" data-prio-reset="${subj}">Vorschlag der App nehmen</button>` : ''}</p>` : ''}${rep.zones.map((z, i) => `<div class="zone${z.prio ? '' : ' z-later'}"><p><b>${escHtml(cellLabel(z.key))}</b>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? ` <label class="cb z-prio"><input type="checkbox" data-prio="${subj}|${z.key}" ${z.prio ? 'checked' : ''}> vorrangig</label>` : ''}</p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
   }
   if(rep.ileb) h += `<fieldset><legend>Formulierungsvorschlag ILEB – ${S}</legend><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>${rep.ileb.bp ? `<p class="note">Bezug: ${escHtml(rep.ileb.bp)}</p>` : ''}<button class="icon-btn ileb-copy" data-ileb="${subj}">${icon('check')}<span style="display:inline">ILEB-Text kopieren</span></button></fieldset>`;
   return h;
@@ -8522,7 +8611,7 @@ function teacherSectionHtml(pid){
   const wm = (data.warm?.[pid] || []).slice(-5).reverse();
   if(wm.length) h += `<fieldset><legend>Startrunden (Kurz-Check zu Stundenbeginn)</legend><ul class="stat-lines">${wm.map(w => `<li>${dShort(w.date)} · ${w.res.filter(a => a.ok).length}/${w.res.length} · ${w.res.map(a => `${a.ok ? '✓' : '✗'} ${escHtml(cellLabel(a.key))}`).join(' · ')}</li>`).join('')}</ul><p class="note">Die Startrunde ändert die Einstufung nicht. Mehrmals alles richtig in einer Förderzone? Dann lohnt sich ein Wiederholungstest.</p></fieldset>`;
   const hist = (data.mhist?.[pid] || []).filter(e => e.quelle !== 'abgeleitet').slice(-12).reverse();
-  if(hist.length) h += `<fieldset><legend>Verlauf der Einstufungen</legend><ul class="stat-lines">${hist.map(e => `<li>${new Date(e.date).toLocaleDateString('de-DE')} · ${escHtml(cellLabel(e.key))}: ${STATUS_TXT[e.status]}${e.quelle === 'lehrkraft' ? ' (Lehrkraft)' : e.quelle === 're-diagnose' ? ' (Re-Diagnose)' : ''}${e.sum ? ` – ${escHtml(e.sum)}` : ''}</li>`).join('')}</ul></fieldset>`;
+  if(hist.length) h += `<fieldset><legend>Verlauf der Einstufungen</legend><ul class="stat-lines">${hist.map(e => `<li>${new Date(e.date).toLocaleDateString('de-DE')} · ${escHtml(cellLabel(e.key))}: ${STATUS_TXT[e.status]}${e.quelle === 'lehrkraft' ? ' (Lehrkraft)' : e.quelle === 're-diagnose' ? ' (Re-Diagnose)' : e.quelle === 'selbst' ? ' (selbst geprüft)' : ''}${e.sum ? ` – ${escHtml(e.sum)}` : ''}</li>`).join('')}</ul></fieldset>`;
   return {html: h, rep};
 }
 /* Basis-Test vorschlagen, wenn Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 nicht erreicht ist (und noch kein Basis-Test gemacht wurde) */
@@ -8539,7 +8628,7 @@ function teacherText(pid){
     const keys = testKeys(subj);
     const got = keys.filter(k => m[k]); if(!got.length) continue;
     const rep = zoneReport(pid, subj);
-    t += `Kompetenzmatrix ${TESTS[subj].long} (kriteriumsorientiert)\n${got.map(k => `• ${cellLabel(k)}: ${STATUS_TXT[m[k].status]}${m[k].quelle === 'abgeleitet' ? ' (abgeleitet)' : ''}${m[k].sum && m[k].quelle !== 'abgeleitet' ? ` – ${m[k].sum}` : ''}`).join('\n')}`;
+    t += `Kompetenzmatrix ${TESTS[subj].long} (kriteriumsorientiert)\n${got.map(k => `• ${cellLabel(k)}: ${STATUS_TXT[m[k].status]}${m[k].quelle === 'abgeleitet' ? ' (abgeleitet)' : m[k].quelle === 'selbst' ? ' (selbst geprüft)' : ''}${m[k].sum && m[k].quelle !== 'abgeleitet' ? ` – ${m[k].sum}` : ''}`).join('\n')}`;
     if(rep.zones.length) t += `\n\nBegründung der Lernangebote\n${rep.zones.map(z => '• ' + z.why).join('\n')}`;
     if(rep.ileb) t += `\n\nILEB – Formulierungsvorschlag ${TESTS[subj].long}\n${ilebText(rep.ileb)}`;
     t += '\n\n';
@@ -8556,12 +8645,12 @@ function readDefaultLevel(){
 }
 const rdMode = l => AXES[String(l)[0]]?.mode || ({W:'write', U:'clock', G:'size', H:'board', Z:'tenpair'})[String(l)[0]] || 'read';
 const rdLevels = l => (TX_LEVELS.includes(l) && TX_LEVELS) || (AXES[String(l)[0]] && axLevels(String(l)[0])) || ({W:W_LEVELS, P:P_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS})[String(l)[0]] || L_LEVELS;
-const rdInfo = l => L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
+const rdInfo = l => PRACT_INFO[l] || L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
 function readNew(){
   const R = app.read; R.lvl ||= readDefaultLevel();
   const axBank = l => AXES[String(l)[0]]?.items[l];
-  if(!READ[R.lvl] && !PHON[R.lvl] && !WRITE[R.lvl] && !CLOCK[R.lvl] && !G_ITEMS[R.lvl] && !H_ITEMS[R.lvl] && !Z_ITEMS[R.lvl] && !axBank(R.lvl)) R.lvl = 'L4';
-  const bank = WRITE_UEBEN[R.lvl] || [...(READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
+  if(!READ[R.lvl] && !PHON[R.lvl] && !WRITE[R.lvl] && !CLOCK[R.lvl] && !G_ITEMS[R.lvl] && !H_ITEMS[R.lvl] && !Z_ITEMS[R.lvl] && !PRACT_ITEMS[R.lvl] && !axBank(R.lvl)) R.lvl = 'L4';
+  const bank = WRITE_UEBEN[R.lvl] || [...(PRACT_ITEMS[R.lvl] || READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
   const arts = bzArts(R.lvl), m = arts && bzMem(); if(m && !arts[m.art]) Object.assign(m, {art:0, ok:0});
   freshNew(); let it, tries = 0; do { it = arts ? arts[m.art][1](bzStep(m, arts[m.art])) : pick(bank)(); tries++; } while(R.item && it.label === R.item.label && tries < 6);
   if(R.lvl === 'H1') it = hCover(it);
@@ -8675,6 +8764,25 @@ function readStageClick(e){
    Startseite, Lehrkraft-PIN, Datensicherung
    ===================================================================== */
 const kidTitle = t => t.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+/* Kindgerechte Titel und ein Zeichen für „Heute für dich“, „Für dich“ und die Startrunde (Prüfung 05.12.2026, Ü4).
+   Ohne Eintrag: kidTitle(Angebotstext). */
+const KID_TITLES = {
+  N:{I:zr => zr === 1000 ? 'Zählen bis 1000 in Schritten' : `Zählen bis ${zr}`, II:zr => `Zahlen finden bis ${zr}`, III:zr => zr === 1000 ? 'Zahlen bis 1000 legen' : 'Auf einen Blick: Wie viele?', IV:zr => zr === 1000 ? 'Bis zum Hunderter ergänzen' : `Wie viele fehlen bis ${zr}?`, V:zr => `Minus am Zahlenstrahl bis ${zr}`},
+  'S|S1':'Zehner und Einer legen', 'S|S2':'Umtauschen: 10 Einer sind 1 Zehner', 'S|S3':'Zehner und Einer ohne Material', 'S|S4':'Hunderter, Zehner und Einer',
+  'R|R1':'Plus und Minus bis 10', 'R|R2':'Plus und Minus bis 20', 'R|R3':'Plus über die 10', 'R|R4':'Plus und Minus bis 100', 'R|R5':'Plus über den Zehner bis 100', 'R|R6':'Plus bis 1000', 'R|R7':'Einmaleins: 2er, 5er, 10er',
+  'Z|Z1':'Zehnerpartner am Feld', 'Z|Z2':'Zehnerpartner im Kopf', 'Z|Z3':'Über die 10 rechnen',
+  'L|L1':'Bilder und Zeichen lesen', 'L|L2':'Wörter auf Schildern lesen', 'L|L3':'Buchstaben und Laute', 'L|L4':'Wörter lesen', 'L|L5':'Genau lesen', 'L|L6':'Sätze lesen: Stimmt das?', 'L|L7':'Kurze Texte lesen', 'L|L8':'Pläne und Tabellen lesen', 'L|L9':'Längere Texte lesen', 'L|L10':'Schwierige Wörter verstehen', 'L|L11':'Sätze untersuchen', 'L|L12':'Schwierige Texte lesen',
+  'W|W1':'Wörter abschreiben', 'W|W2':'Anfangsbuchstaben schreiben', 'W|W3':'Kurze Wörter schreiben', 'W|W4':'Lange Wörter in Silben schreiben', 'W|W5':'Richtig schreiben', 'W|W6':'Sätze schreiben'
+};
+function kidOffer(key, info){
+  const p = String(key).split('|'), t = p[0] === 'M' ? KID_TITLES.N[p[2]]?.(+p[1]) : KID_TITLES[key];
+  const set = (info || cellInfo(key)).offer?.set || {}, l = String(set.lvl || '');
+  const WSYM = {W1:'<small>A→A</small>', W2:'<small>M…</small>', W3:'<small>Rad</small>', W4:'<small>To-ma</small>', W5:'<small>ss</small>', W6:'<small>Satz.</small>'};
+  const sym = set.mode !== 'read' ? MODES[set.mode]?.sym || '' : l[0] === 'U' ? '◷' : l[0] === 'G' ? '⚖' : l[0] === 'H' ? TAFEL_SYM : /^(Z|ME)/.test(l) ? MODES.add.sym : l === 'S3' ? MODES.number.sym
+    : (READ_RAIL.find(x => x[0] === l) || HEAR_RAIL.find(x => x[0] === l) || [0, WSYM[l] || ''])[1];
+  return {title: t || kidTitle((info || cellInfo(key)).offer.text), sym};
+}
+const kidCardHead = (key, info) => { const o = kidOffer(key, info); return `${o.sym ? `<b class="hc-sym" aria-hidden="true">${o.sym}</b>` : ''}<span class="hc-title">${escHtml(o.title)}</span>`; };
 /* Startseite als kleiner Assistent: Wer übt? → Fach → Übung (die Stufen oben zeigen, wo man gerade ist) */
 app.wz = null;
 const WZ_ILL = {
@@ -8728,20 +8836,22 @@ function renderHome(){
     if(p) for(const subj of TEST_IDS.filter(t => visSubjects().includes(subjOfTest(t))).sort((a, b) => SUBJ_IDS.indexOf(subjOfTest(a)) - SUBJ_IDS.indexOf(subjOfTest(b)))){
       let z = zoneReport(p.id, subj).zones[0];
       if(!z){ const f = frontierKeys(p.id, subjOfTest(subj)).find(k => TESTS[subj].homeKey ? TESTS[subj].homeKey(k) : keyInTest(k, subj)); if(f) z = {key:f, info:cellInfo(f)}; }
-      if(z) cards.push(`<button class="home-card" data-home-offer="${subj}"><span class="hc-subj">${TESTS[subj].name}</span><span class="hc-title">${escHtml(kidTitle(z.info.offer.text))}</span><span class="hc-go">${icon('next')} Los geht's</span></button>`);
+      if(z) cards.push(`<button class="home-card" data-home-offer="${subj}"><span class="hc-subj">${TESTS[subj].name}</span>${kidCardHead(z.key, z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>`);
     }
     body = `<h2>${p ? `${p.sym && ICON[p.sym] ? `<span class="hello-sym">${iconSvg(p.sym, 56)}</span> ` : ''}Hallo ${escHtml(p.name)}!` : 'Willkommen!'}</h2>
+      ${p && needWho ? `<button class="linkish home-switch hs-top" data-home-pick-again>Nicht ${escHtml(p.name)}? Namen wechseln</button>` : ''}
       ${cards.length ? `<p class="home-sub">★ Heute für dich:</p><div class="home-cards">${cards.join('')}</div><p class="home-sub">Oder such dir ein Fach aus:</p>` : `<p class="home-sub">Was möchtest du üben?</p>`}
       <div class="home-subj">${visSubjects().map(sj => `<button data-home-subj="${sj}">${SUBJECTS[sj].ill()}<span>${subjName(sj)}</span></button>`).join('')}</div>
       ${p ? `<div class="home-row">${cards.length ? `<button class="home-map" data-home-warm>${icon('next')} Startrunde (3 Aufgaben)</button>` : ''}<button class="home-map" data-home-map>${icon('target')} Meine Lernlandkarte</button></div>` : ''}`;
   } else {
     const groups = homeAreas(W.subj), fy = p ? forYouFor(W.subj) : null;
     body = `<h2>${subjName(W.subj)}: Was möchtest du üben?</h2>
-      ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span><span class="hc-title">${escHtml(kidTitle(fy.z.info.offer.text))}</span><span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
+      ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span>${kidCardHead(fy.z.key, fy.z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
       ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${t.label}</span></button>`).join('')}</div>`).join('')}
       <button class="linkish wz-back" data-wz-step="subj">← anderes Fach</button>`;
   }
-  const switchBtn = step !== 'who' && needWho ? `<button class="linkish home-switch" data-home-pick-again>${p ? `Nicht ${escHtml(p.name)}? Namen wechseln` : 'Namen wählen'}</button>` : '';
+  /* Namenswechsel steht auf der Fach-Seite gleich unter „Hallo …!“ (auf dem iPad sonst unter dem Rand; Prüfung 05.12.2026, Ü6) */
+  const switchBtn = step !== 'who' && needWho && !(step === 'subj' && p) ? `<button class="linkish home-switch" data-home-pick-again>${p ? `Nicht ${escHtml(p.name)}? Namen wechseln` : 'Namen wählen'}</button>` : '';
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
 /* „Für dich“ passend zum gewählten Fach (Deutsch: erst Lesen, dann Schreiben) */
@@ -8820,7 +8930,9 @@ function testChoices(p){
     const re = ids.filter(t => zoneReport(p.id, t).zones.length).map(t => ({t, since: practiceSinceDiag(p.id, t)}));
     return {sj, hint: sj === 'B' && low && !ks.some(k => /^[VO]\|/.test(k)) ? 'Vorgeschlagen: Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 ist noch nicht erreicht.' : '',
       tests: tests.map(([t, l]) => { const tid = t.replace(/\d$/, ''), done = ks.some(k => PART_KEYS[t]?.(k) && m[k].quelle !== 'abgeleitet'), at = p['lastDiag' + tid];
-        return {t, l, st: done ? `gemacht${at ? ` · zuletzt ${new Date(at).toLocaleDateString('de-DE')}` : ''}` : 'noch nicht gemacht', done}; }), re};
+        /* Mathe Teil 2 (Uhr, Größen, Hundertertafel) erst, wenn der Zahlenraum bis 20 sicher ist – wie im Gesamttest (T2) */
+        const wait = t === 'M2' && !done && !['M|20|III', 'M|100|III', 'M|1000|III'].some(k => isOk(m[k]?.status));
+        return {t, l, st: wait ? 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)' : done ? `gemacht${at ? ` · zuletzt ${new Date(at).toLocaleDateString('de-DE')}` : ''}` : 'noch nicht gemacht', done, wait}; }), re};
   }).filter(Boolean);
 }
 function renderTestHome(p, W){
@@ -8832,8 +8944,9 @@ function renderTestHome(p, W){
   let body;
   if(step === 'none') body = `<h2>Noch keine Kinder angelegt</h2><p class="home-sub">Lege zuerst oben rechts unter „Wer übt?“ ein Kind an. Dann kannst du hier einen Test starten.</p>`;
   else if(step === 'who') body = `<h2>Wer macht den Test?</h2><div class="home-names">${data.profiles.map(q => `<button data-home-pick="${q.id}" class="${q.sym && ICON[q.sym] ? 'has-sym' : ''}">${q.sym && ICON[q.sym] ? `<i class="kid-sym">${iconSvg(q.sym, 64)}</i>` : `<b>${escHtml(q.name.slice(0, 1).toUpperCase())}</b>`}${escHtml(q.name)}</button>`).join('')}</div>`;
-  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.done ? ' done' : ''}" data-tstart="${x.t}">${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Wiederholung${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
-    ${testChoices(p).some(c => c.sj === 'B') ? '' : '<p class="note">Basis (Grundlagen vor Zählen und Lesen) erscheint hier, wenn du es bei dem Kind unter „Wer übt?“ anhakst.</p>'}`;
+  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.done ? ' done' : ''}" data-tstart="${x.t}" ${x.wait ? 'disabled' : ''}>${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Wiederholung${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
+    ${testChoices(p).some(c => c.sj === 'B') ? '' : '<p class="note">Basis (Grundlagen vor Zählen und Lesen) erscheint hier, wenn du es bei dem Kind unter „Wer übt?“ anhakst.</p>'}
+    <p class="note tst-rules"><b>So testen alle gleich:</b> Aufgaben dürfen vorgelesen werden. Nicht erklären, nicht vormachen und kein eigenes Material geben – Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert.</p>`;
   const switchBtn = step === 'tst' ? `<button class="linkish home-switch" data-home-pick-again>Anderes Kind</button>` : '';
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
@@ -10538,6 +10651,10 @@ function abPair(op, zr, ue){
     if(op === '+'){ a = rnd(1, T - 1); b = rnd(1, T - a); } else { a = rnd(2, T); b = rnd(1, a - 1); }
     if(zr >= 1000 && t < 300 && (a % 10 === 0 && b % 10 === 0)) continue;
     const cross = op === '+' ? (a % 10) + (b % 10) >= 10 : (a % 10) < (b % 10);
+    /* „mit Übergang“: Ergebnisse auf einen vollen Zehner (2 + 8, 13 + 7) nur selten – sonst bestehen ganze Heftseiten
+       aus Ergänzungen auf 10 oder 20 statt aus echten Übergängen wie 8 + 5 (Prüfung 05.12.2026, H3) */
+    if(ue === 'mit' && op === '+' && cross && (a + b) % 10 === 0 && t < 300 && Math.random() < .97) continue;
+    if(ue === 'mit' && op === '−' && cross && b % 10 === 0 && t < 300) continue;
     if(zr === 10 || ue === 'egal' || (ue === 'mit') === cross) return [a, b];
   }
   return op === '+' ? [3, 4] : [7, 3];
@@ -10747,7 +10864,7 @@ function zStep(zr){ const s = app.sheet.zstep, ok = zSteps(zr); if(s === 'mix') 
 function zSeq(zr, st, back){
   const T = zrMax(zr), base = st === 1 ? 1 : st;
   for(let t = 0; t < 60; t++){
-    let a = st === 1 ? (zr === 1000 ? rnd(2, 8)*100 - 2 : zr === 100 ? rnd(2, 9)*10 - 2 : rnd(1, T - 5)) : (st === 10 && zr >= 100 && Math.random() < .4 ? rnd(1, Math.floor((T - 5*st)/10))*10 + rnd(1, 9) : rnd(0, Math.floor((T - 4*st)/base))*base);
+    let a = st === 1 ? (zr === 1000 ? (Math.random() < .5 ? rnd(2, 9)*100 - rnd(1, 3) : rnd(1, 9)*100 + rnd(1, 9)*10 - rnd(1, 3)) : zr === 100 ? rnd(2, 9)*10 - rnd(1, 3) : rnd(1, T - 5)) : (st === 10 && zr >= 100 && Math.random() < .4 ? rnd(1, Math.floor((T - 5*st)/10))*10 + rnd(1, 9) : rnd(0, Math.floor((T - 4*st)/base))*base);
     if(back) a = a + 4*st;
     const row = [0, 1, 2, 3, 4].map(i => back ? a - i*st : a + i*st);
     if(row.some(v => v < 0 || v > T)) continue;
@@ -11038,7 +11155,7 @@ const M_SHEETS = {
     zr => zSeqTask(zr, true)],
     /* Backlog X3: bei Schritten > 1 zuerst ein Block mit Strahl-Ausschnitt und Sprüngen; bis 20 auch strukturierte Mengen */
     gensFor: S => { const g = M_SHEETS.zaehlen.gens, st = zStep(S.zr), mix = app.sheet.zstep === 'mix';
-      return [g[0], ...(S.zr <= 20 ? [zr => { const n = rnd(zr <= 10 ? 4 : 11, zr <= 10 ? 10 : 20); return {...T_('zaehle', 'Wie viele Plättchen? Schreibe die Zahl.', `${abField(n, 0, '+', 20)}${ans()}`, n), k:`f${n}`}; }] : []), ...(st > 1 && !mix ? [zr => zStripTask(zr, st)] : [g[1]]), g[2]]; }},   /* mit Strahl-Block keine zweite Vorwärts-Reihe gleicher Art */
+      return [...(S.zr >= 1000 ? [] : [g[0]]), ...(S.zr <= 20 ? [zr => { const n = rnd(zr <= 10 ? 4 : 11, zr <= 10 ? 10 : 20); return {...T_('zaehle', 'Wie viele Plättchen? Schreibe die Zahl.', `${abField(n, 0, '+', 20)}${ans()}`, n), k:`f${n}`}; }] : []), ...(st > 1 && !mix ? [zr => zStripTask(zr, st)] : [g[1]]), g[2]]; }},   /* mit Strahl-Block keine zweite Vorwärts-Reihe gleicher Art */
   zahlenstrahl: {name:'Zahlenstrahl und Nachbarzahlen', cols:2, gens:[
     zr => { const v = zr === 1000 ? rnd(1, 9)*100 + pick([0, 50]) : zr === 100 ? rnd(1, 9)*10 + pick([0, 5]) : rnd(1, zr - 1); return T_('schreibe', 'Welche Zahl zeigt der Pfeil?', `${abLine(zr, v)}${ans()}`, v); },
     zr => { const n = zr === 1000 ? rnd(2, 9)*100 : zr === 100 ? rnd(2, 9)*10 : rnd(2, zr - 1); return T_('schreibe', 'Schreibe die Nachbarzahlen.', `<p class="ab-row">${box(15)}<span class="nb">${n}</span>${box(15)}</p>`, `${n - 1} und ${n + 1}`); },
@@ -11049,7 +11166,7 @@ const M_SHEETS = {
     zr => { if(zr <= 20){ const n = rnd(5, zr), a = rnd(1, n - 1); let b = rnd(1, n - 2); if(b >= a) b++; /* zwei verschiedene Zerlegungen */ return T_('schreibe', 'Zerlege.', `<p class="ab-row">${n} = ${a} + ${box(13)}</p><p class="ab-row">${n} = ${b} + ${box(13)}</p>`, `${n - a}; ${n - b}`); } const big = zr === 1000 ? 100 : 10, a = rnd(2, 8)*big, b = rnd(1, 9)*(big/10); return T_('rechne', 'Rechne.', `<p class="ab-row">${a} + ${b} = ${box(18)}</p><p class="ab-row">${a + b + big} = ${a + big} + ${box(13)}</p>`, `${a + b}; ${b}`); }],
     gensFor: S => S.zr <= 20 ? [...M_SHEETS.zerlegen.gens, zZahlenhaus, zSchuettel] : M_SHEETS.zerlegen.gens},   /* Backlog X7: Zahlenhaus, Schüttelbox */
   ergaenzen: {name:'Ergänzen', cols: S => S.zr >= 1000 ? 1 : 2, gens:[   /* ab 1000 eine Aufgabe je Zeile mit Kästchen zum Rechnen (Backlog S6) */
-    zr => { const T = zrMax(zr), n = zr === 1000 ? rnd(2, 8)*100 + rnd(1, 9)*10 : rnd(Math.ceil(T*.3), T - 1); return T_('schreibe', abSent(`In den Karton passen ${T}.`, `${n} sind schon drin.`, 'Wie viele fehlen?'), `${app.sheet.mat ? (zr <= 20 ? abMV(abField(n, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : zr === 100 ? abMV(abMat(n, 100), '<div class="ab-draw"></div>') : '') : ''}${abKaro(zr, ans(), `${n} + ${T - n} = ${T}`)}`, T - n); },
+    zr => { const T = zrMax(zr), n = zr === 1000 ? rnd(2, 8)*100 + rnd(1, 9)*10 : rnd(Math.ceil(T*.3), T - 1); return T_('schreibe', abSent(`In den Karton passen ${T}.`, `${n} sind schon drin.`, 'Wie viele fehlen?'), `${app.sheet.mat ? (zr <= 20 ? abMV(abField(n, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : zr === 100 ? abMV(abMat(n, 100) + (app.sheet.draw ? abKey(100) : ''), '<div class="ab-draw"></div>') : '') : ''}${abKaro(zr, ans(), `${n} + ${T - n} = ${T}`)}`, T - n); },
     zr => { const step = zr === 1000 ? 100 : 10, t = zr === 10 ? 10 : rnd(2, zrMax(zr)/step - 1)*step, a = t - rnd(1, step === 100 ? 9 : 8)*(step/10); return T_('rechne', 'Ergänze.', `${app.sheet.mat && zr <= 20 ? abMV(abField(a, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : ''}${abKaro(zr, `<p class="ab-row">${a} + ${box(13)} = ${t}</p>`, `${a} + ${t - a} = ${t}`)}`, t - a); }]},
   zehnerpartner: {name:'Zehnerpartner', cols:2, max:24, gens:[
     zr => { const n = rnd(1, 9); return T_('rechne', 'Wie viele fehlen bis 10?', `${app.sheet.mat ? abMV(abField(n, 0, '+', 10), abEmptyField(10)) : ''}<p class="ab-row big">${n} + ${box(13)} = 10</p>`, 10 - n, n); },
@@ -11082,7 +11199,12 @@ const M_SHEETS = {
     zr => { const n = zr >= 1000 ? rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 8) : rnd(2, 8)*10 + rnd(1, 9); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
     zr => { const n = zr >= 1000 ? rnd(120, 980) : rnd(21, 98); return zr >= 1000 ? T_('schreibe', 'Zerlege in Hunderter, Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} H ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/100)} H ${Math.floor(n % 100/10)} Z ${n % 10} E`) : T_('schreibe', 'Zerlege in Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/10)} Z ${n % 10} E`); },
     zr => { const z = rnd(2, 6), e = rnd(11, 17); return T_('schreibe', 'Welche Zahl ist das?', `${app.sheet.mat ? paperHZE(0, z, e) : ''}<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e); },
-    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11)} H ${box(11)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }]},
+    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11)} H ${box(11)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }],
+    /* Förderzone S3 „Bündeln ohne Material“ (Prüfung 05.12.2026, H4): nur unbündelte Darstellungen, ohne Bild */
+    gensFor: S => S.swS3 && S.zr < 1000 ? [
+      zr => { const z = rnd(2, 6), e = rnd(11, 17); return {...T_('schreibe', 'Welche Zahl ist das?', `<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e), k:`s3a${z}|${e}`}; },
+      zr => { const z = rnd(3, 8), e = rnd(1, 8), n = z*10 + e; return {...T_('schreibe', 'Ergänze die Einer.', `<p class="ab-row">${n} = ${z - 1} Zehner und ${box(13)} Einer</p>`, e + 10), k:`s3b${n}`}; },
+      M_SHEETS.stellenwert.gens[3]] : M_SHEETS.stellenwert.gens},
   zeichnen: {name:'Zahlen mit Material zeichnen', cols:2, gens:[
     zr => { const n = zr >= 1000 ? rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 6) : zr >= 100 ? rnd(2, 7)*10 + rnd(1, 8) : zr >= 20 ? rnd(11, 19) : rnd(3, 9); const [h, z, e] = [Math.floor(n/100), Math.floor(n % 100/10), n % 10]; return T_('skizze', 'Zeichne die Zahl mit Material.', `<p class="ab-row big"><b>${n}</b></p><div class="ab-draw"></div>${abKey(zr)}`, zr >= 20 ? `${h ? h + ' H, ' : ''}${z} Z, ${e} E` : `${n} Punkte`); },
     zr => { const n = zr >= 1000 ? rnd(1, 3)*100 + rnd(1, 7)*10 + rnd(1, 8) : zr >= 100 ? rnd(2, 8)*10 + rnd(1, 9) : zr >= 20 ? rnd(11, 19) : rnd(4, 10); return T_('schreibe', 'Welche Zahl ist gezeichnet?', `${zr >= 20 ? paperHZE(Math.floor(n/100), Math.floor(n % 100/10), n % 10, true) : paperHZE(0, 0, n, true)}${ans()}`, n); },
@@ -11177,8 +11299,8 @@ const W_SHEETS = {
   WX: {name:'Meine Wörter (nachspuren und schreiben)', cols:2, gens:[() => { const ws = ownWords(), k = fresh(ws.length ? ws : ['Name', 'Schule', 'Montag', 'Arbeit']); return T_(['lies', 'schreibe'], 'Spure nach. Schreibe dann selbst.', `${traceWord(k)}${lineW(2)}`, k); }]},
   W1: {name:'Wörter abschreiben', cols:2, gens:[() => { const k = fresh([...LAUT_SHORT, 'Lampe','Tasse','Hose','Banane','Blume','Kiste']); return T_(['lies', 'schreibe'], 'Lies und schreibe ab.', `<div class="ab-pw">${iconP(k, 18)}<p class="ab-word">${k}</p></div>${lineW()}`, k); }]},
   W2: {name:'Anfangsbuchstaben schreiben', cols:3, gens:[() => { const k = fresh(wPool(W_POOLS.W2())); return T_('schreibe', 'Erster Buchstabe', `${iconP(k, 22)}${ans(13)}`, `${k}: ${k[0]}`); }]},
-  W3: {name:'Kurze Wörter schreiben', cols:2, gens:[() => { const k = fresh(wPool(LAUT_SHORT)); return T_('schreibe', 'Schreibe das Wort.', `${iconP(k, 22)}${lineW()}`, k); }]},
-  W4: {name:'Lange Wörter schreiben', cols:2, gens:[() => { const k = fresh(wPool(LAUT_LONG)); return T_('schreibe', 'Sprich in Silben und schreibe.', `${iconP(k, 22)}<p class="ab-syl">${(WORDS[k] || [k]).map(() => '◡').join(' ')}</p>${lineW()}`, `${k} (${(WORDS[k] || [k]).join('-')})`); }]},
+  W3: {name:'Kurze Wörter schreiben', cols:2, wbank:true, gens:[() => { const k = fresh(wPool(LAUT_SHORT)); return T_('schreibe', 'Schreibe das Wort.', `${iconP(k, 22)}${lineW()}`, k); }]},
+  W4: {name:'Lange Wörter schreiben', cols:2, wbank:true, gens:[() => { const k = fresh(wPool(LAUT_LONG)); return T_('schreibe', 'Sprich in Silben und schreibe.', `${iconP(k, 22)}<p class="ab-syl">${(WORDS[k] || [k]).map(() => '◡').join(' ')}</p>${lineW()}`, `${k} (${(WORDS[k] || [k]).join('-')})`); }]},
   W5: {name:'Merkstellen: doppelte Mitlaute, ck, tz', cols:2, gens:[() => { const k = fresh(wPool(MERK).filter(w => merkOf(w)).length ? wPool(MERK).filter(w => merkOf(w)) : wPool(MERK)); const m = k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz|sch|ft)/); const gap = m ? k.replace(m[0], '__') : k; return T_('schreibe', 'Setze ein und schreibe das Wort.', `${iconP(k, 20)}<p class="ab-word">${gap.replace('__', '<span class="ab-gap"></span>')}</p>${lineW()}`, `${k}${m ? ` (${m[0]})` : ''}`); }]},
   W6: {name:'Sätze richtig schreiben', cols:1, gens:[() => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = [cap(art(n)), n, 'ist', ...t.split(' ')]; return T_(['lege', 'schreibe'], 'Ordne die Wörter zu einem Satz und schreibe ihn auf.', `<div class="ab-pw">${iconP(n, 16)}<p class="ab-row">${shuffle(s).map(w => `<span class="ab-card">${w}</span>`).join(' ')}</p></div>${lineW()}`, s.join(' ') + '.'); },
        () => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = `${cap(art(n))} ${n} ist ${t}.`; return T_(['lies', 'schreibe'], 'Schreibe richtig ab. Denk an Großbuchstaben und den Punkt.', `<p class="ab-sent">${s.toLowerCase().replace('.', '')}</p>${lineW()}`, s); }]}
@@ -11772,7 +11894,7 @@ const SHEET_CSS = document.getElementById('font-css').textContent + TX_CSS + PK_
 .ab-svg.matp{display:block;flex:none;max-width:none;max-height:none;margin:0 auto}.ab-matrow{flex-wrap:wrap;row-gap:2mm}.ab-matrow .ab-svg.matp{max-width:none;max-height:none;margin:0}.ab-matrow:has(.matp){align-items:flex-start}.ab-matrow b{margin:0 2mm;align-self:center}
 .ab-draw{align-self:stretch;min-height:34mm;border:1.2px dashed #999;border-radius:2mm}.ab-s{display:inline-block}.ab-kr{align-self:stretch;display:flex;align-items:flex-end;gap:5mm}.ab-kr>.ab-karo{flex:1;height:25mm;border:.3mm solid #aaa;background-image:linear-gradient(#c4c4c4 .25mm,transparent .25mm),linear-gradient(90deg,#c4c4c4 .25mm,transparent .25mm);background-size:5mm 5mm;background-position:-.25mm -.25mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ab-kr>.ab-row,.ab-kr>.ab-ans{flex:none;margin:0}
 .ab-key{font-size:9.5pt;color:#555;margin:0;display:flex;align-items:center;gap:1.5mm;flex-wrap:wrap;justify-content:center}.ab-key span{display:inline-block}.k-h{width:3.2mm;height:3.2mm;border:1.6px solid #333}.k-z{width:1.6px;height:4mm;background:#333;margin:0 1mm}.k-e{width:1.8mm;height:1.8mm;border-radius:50%;background:#333}
-.ab-foot{font-size:8pt;color:#888;margin-top:2.5mm;margin-bottom:0}.ab-lic{margin-top:.5mm}
+.ab-foot{font-size:8pt;color:#888;margin-top:2.5mm;margin-bottom:0}.ab-wbank{margin-top:4mm;padding:2.5mm 3mm;border:.3mm solid #999;border-radius:2mm;font-size:13pt;display:flex;flex-wrap:wrap;gap:2mm 6mm;align-items:baseline}.ab-wbank b{font-size:10pt;width:100%}.ab-lic{margin-top:.5mm}
 .sol{font-size:12pt}.sol ol{columns:2;column-gap:10mm;padding-left:6mm}.sol li{margin:1mm 0;break-inside:avoid}
 @media screen{body{background:#eee}.page{background:#fff;margin:6mm auto;padding:12mm;box-shadow:0 2px 8px #0002;width:210mm;min-height:297mm}.page[data-over]{outline:3px dashed #d08a1e;outline-offset:-2mm}.page[data-over]::before{content:'Zu lang für ein Blatt: wird auf ' attr(data-over) ' Blätter gedruckt. Weniger Aufgaben wählen, damit es auf eines passt.';display:block;margin:-6mm 0 4mm;padding:2mm 3mm;border-radius:2mm;background:#fff2db;color:#7a4a00;font:600 10pt system-ui,sans-serif}}
 .lg-body .lg-cards{display:grid!important;grid-template-columns:repeat(3,1fr)!important;border-top:.4mm dashed #888;border-left:.4mm dashed #888}.lg-body .lg-card{border-right:.4mm dashed #888;border-bottom:.4mm dashed #888;height:62mm!important;width:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lg-card .lg-ic{width:34mm;height:34mm;display:block}.lg-card b{font-size:22pt}.hbp{display:flex;justify-content:center}.hbp .hb{display:flex;flex-direction:column;align-items:center;gap:1mm}.hbp .hb-title{font-size:10pt;font-weight:700;color:#444}.hbp .hb-grid{display:grid;grid-template-columns:repeat(var(--hcols),auto);gap:.6mm}.hbp .hb-c{width:var(--hs);height:var(--hs);border:.25mm solid #9a9a9a;border-radius:.8mm;display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs)*.42);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.hbp .h3d .hb-c{font-size:calc(var(--hs)*.33)}.hbp .hb-c.g5c{margin-right:1.1mm}.hbp .hb-c.g5r{margin-bottom:1.1mm}.hbp .hb-off{visibility:hidden}.hbp .hb-c.mk{border:.6mm solid #222;background:#e9e9e9}.hbp .hb-c.pat{background:#cfcfcf}.hbp .hb-c.hb-gap{border:.45mm solid #222;background:#fff}.ab-arrows{letter-spacing:.5mm;font-size:13pt}.page.lg .q{display:flex;flex-direction:column}.lg-top{margin-bottom:2mm}.lg-top.cmp{display:flex;align-items:baseline;gap:6mm;padding-bottom:1.5mm}.lg-top.cmp h1{font-size:15pt;margin:0;white-space:nowrap}.lg-top.cmp .lg-how{margin:0;font-size:10pt}.lg-how{font-size:12pt;margin:0 0 4mm;line-height:1.35}.quer .lg-how{margin-bottom:2.5mm}.lg-body{display:flex;flex-direction:column;gap:6mm;flex:1}.quer .lg-body{gap:3.5mm}.lg-svg{display:block;flex:none;max-width:none;max-height:none}.lg-c{display:flex;justify-content:center}.lg-unit{display:flex;flex-direction:column;gap:2.5mm;break-inside:avoid}.lg-task{display:flex;align-items:center;gap:3mm;font-size:13pt;line-height:1.3}.lg-task .nr{width:6.5mm;height:6.5mm;border-radius:50%;background:#222;color:#fff;font-size:9.5pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}.lg-tt{flex:1}.lg-tw{display:flex;align-items:center;gap:2mm;white-space:nowrap;font-size:13pt}.lg-box{display:inline-block;height:10mm;border:1.5px solid #333;border-radius:1.5mm;vertical-align:middle;background:#fff;flex:none}.lg-eq{display:inline-flex;align-items:center;gap:2mm;font-size:15pt}.lg-tasks2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 8mm;margin-top:2mm}.lg-tasks2 .lg-task,.lg-tasks2 .lg-tw,.lg-tasks2 .lg-eq{font-size:12pt}.lg-tasks2.x2{grid-template-columns:repeat(4,1fr);gap:2mm 5mm;margin-top:0}.lg-tasks2.x2 .lg-tt{display:none}.lg-st{display:flex}.lg-stc{display:flex;flex-direction:column}.lg-sth{color:#fff;font-weight:700;text-align:center;padding:1.5mm 0;font-size:13pt;border:.3mm solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lg-stb{border:.3mm solid #222;border-top:0}.lg-std{display:flex;justify-content:center;padding-top:2.5mm}.lg-stc+.lg-stc .lg-sth,.lg-stc+.lg-stc .lg-stb{border-left:0}.lg-clock{display:flex;flex-direction:column;align-items:center;gap:3mm}.lg-hands{display:flex;flex-direction:column;align-items:center;gap:1.5mm;font-size:9.5pt}.lg-hands>div{display:flex;gap:10mm;align-items:center}.lg-hands svg{display:block}.lg-times{display:flex;flex-wrap:wrap;gap:3mm 6mm;font-size:15pt;justify-content:center;align-items:center;margin:2mm 0 0}.lg-times span{border:1.2px solid #333;border-radius:2mm;padding:1mm 3mm}.lg-geld{display:flex;align-items:center;gap:6mm;break-inside:avoid}.lg-gi{display:flex;flex-direction:column;align-items:center;gap:2mm;width:36mm;flex:none}.lg-gi svg{width:24mm;height:24mm}.lg-price{font-size:18pt;border:2px solid #222;border-radius:2mm;padding:.5mm 3mm}.lg-gf{flex:1;height:46mm;border:.5mm dashed #888;border-radius:3mm;display:flex;align-items:flex-end;justify-content:flex-end;padding:2mm 3mm;color:#aaa;font-size:9pt}.lg-ic{width:24mm;height:24mm;flex:none;display:block}.lg-ic svg{width:100%;height:100%;display:block}.lg-slot{width:22mm;height:22mm;border:.5mm dashed #555;border-radius:1.5mm;display:inline-block;flex:none}.lg-anl{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.lg-anc{display:flex;align-items:center;gap:4mm;border:1px solid #ccc;border-radius:3mm;padding:3mm;justify-content:center}.lg-words{display:flex;flex-direction:column;gap:3mm}.lg-wr{display:flex;align-items:center;gap:6mm;border-bottom:1px solid #ddd;padding-bottom:3mm;break-inside:avoid}.lg-wc{display:flex;flex-direction:column;gap:1mm}.lg-tpl,.lg-slots{display:flex;gap:1.5mm}.lg-tpl span{width:22mm;text-align:center;font-size:21pt;font-weight:700;color:#444;line-height:1.1}.lg-tpl .mk{color:#c9414a}.lg-syl{display:flex;gap:7mm}.lg-syl span{width:21mm;height:21mm;border-radius:50%;border:.5mm dashed #555}.lg-cards{display:grid;grid-template-columns:repeat(9,20mm);justify-content:center}.lg-card{width:20mm;height:20mm;border:.25mm dashed #9a9a9a;display:flex;align-items:center;justify-content:center;font-size:34pt;font-weight:700;position:relative;line-height:1;padding-bottom:1.5mm}.lg-card i{position:absolute;bottom:2mm;left:7mm;width:6mm;height:.7mm;background:#b5b5b5}.lg-foot{display:flex;align-items:center;gap:3mm;font-size:8pt;color:#555;margin-top:3mm}.lg-cal{width:50mm;border-top:.6mm solid #222;flex:none}.page.lg.quer .q{width:272mm}@media print{.page.lg{height:296mm;overflow:hidden}.page.lg .q{height:100%}.page.lg.quer{position:relative}.page.lg.quer .q{position:absolute;left:12mm;top:12mm;width:272mm;height:185mm;transform-origin:0 0;transform:translateX(186mm) rotate(90deg)}}@media screen{.page.lg.quer{width:297mm;min-height:210mm}}`;
@@ -11822,7 +11944,7 @@ const ZONE_EXTRA = {'R|R1':[['M:zehnerpartner', 'Zehnerpartner']], 'R|R2':[['M:z
 function zoneToSheet(key){
   const [ax, a, b] = key.split('|');
   if(ax === 'M') return {topic:`M:${{I:'zaehlen', II:'zahlenstrahl', III:'zerlegen', IV:'ergaenzen', V:'unterschied'}[b]}`, zr:+a};
-  if(ax === 'S') return {topic:'M:stellenwert', zr: a === 'S4' ? 1000 : 100};
+  if(ax === 'S') return {topic:'M:stellenwert', zr: a === 'S4' ? 1000 : 100, ...(a === 'S3' ? {o:{swS3:true, mat:false}} : {})};
   if(ax === 'L') return {topic:`L:${a}`};
   if(ax === 'W') return {topic:`W:${a}`};
   if(ax === 'P') return P_SHEETS[a] ? {topic:`P:${a}`} : null;
@@ -11839,10 +11961,10 @@ function zoneToSheet(key){
   return null;
 }
 const sheetRows = () => { const r = app.sheet.rows || (settings.timesRows.length ? settings.timesRows : [2, 5, 10]); return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
-app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto', texts:{}};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
+app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, wbank:true, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto', texts:{}};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
 /* Grundeinstellungen der Blätter: Das Heft baut damit, nicht mit den Einstellungen des letzten Einzelblatts (Backlog N, Stefan 26.11.2026) */
 const SHEET_BASE = Object.freeze({...app.sheet, recent:undefined});
-const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin', 'texts'];
+const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wart', 'wop', 'wzr', 'lcase', 'wbank', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin', 'texts'];
 /* Arbeitsblatt-Einstellungen über das Neuladen hinaus merken (nur auf diesem Gerät; das Kind wird nicht gemerkt) */
 try { const m = JSON.parse(localStorage.getItem(SHEET_KEY) || 'null'); if(m && typeof m === 'object') for(const k of SHEET_KEEP) if(k !== 'rows' && k in m && m[k] !== undefined && m[k] !== null && typeof m[k] === typeof app.sheet[k]) app.sheet[k] = m[k]; if(Array.isArray(m?.rows)){ const r = m.rows.filter(n => Number.isInteger(n) && n >= 1 && n <= 10); if(r.length) app.sheet.rows = r; } } catch {}
 function sheetSave(){ try { localStorage.setItem(SHEET_KEY, JSON.stringify(Object.fromEntries(SHEET_KEEP.map(k => [k, app.sheet[k]])))); } catch(e){ storeHint(e); } }
@@ -12157,7 +12279,7 @@ function buildSheet0(limit){
       for(let i = 0; i < nb; i++){ const g = def.gen(); G.sols.push(g.a); G.ops.push(['verbinde']); G.d.push(0); G.gi.push(0); G.tasks.push(`<div class="ab-task"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${abOp('verbinde')}</span><span>Verbinde, was zusammengehört.</span></div><div class="ab-body"><div class="ab-match">${g.left.map((l, j) => `<div class="l">${l}<span class="ab-dot"></span></div><div></div><div class="r"><span class="ab-dot"></span>${g.right[j]}</div>`).join('')}</div></div></div>`); }
     } else {
       let GS = def.gensFor ? def.gensFor(S) : def.gens;   /* Backlog X3: Aufgabenarten je Einstellung */
-      if(S.onlyGi != null && GS.length > 1) GS = [GS[S.onlyGi % GS.length]];   /* Heft: eine Art je Seite */
+      let giFix = null; if(S.onlyGi != null && GS.length > 1){ giFix = S.onlyGi % GS.length; GS = [GS[giFix]]; }   /* Heft: eine Art je Seite (data-gi behält die echte Art, H1) */
       const lvl = typeof S.stufe === 'number', want = fill ? (def.max || 30) : lvl ? Math.max(Math.min(S.n, def.max || S.n), Math.min(def.max || 30, S.n*3)) : Math.min(S.n, def.max || S.n), seen = new Set();
       const avoid = new Set(S.avoidK || []), K = g => String(g.k ?? g.a), KT = g => g.text + '|' + (sj === 'B' ? g.body : g.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')), seenT = new Set();   /* Basis: Bilder vergleichen (Backlog T) */
       for(let i = 0; i < want; i++){
@@ -12174,7 +12296,7 @@ function buildSheet0(limit){
              Blatt füllen: ist der Vorrat erschöpft, Schluss; feste Zahl oder Feinstufe im Heft: diese Aufgabe auslassen (es gibt genug andere). */
           if(seenT.has(KT(g))){ if(fill && i >= GS.length*2) break; continue; } }
         seen.add(K(g)); seenT.add(KT(g)); G.sols.push(g.a); G.ops.push(g.ops); G.d.push(sheetD(g)); G.gi.push(i % GS.length); G.cuts.push(g.cut ? [g.cutK, g.cut] : null);
-        G.tasks.push(`<div class="ab-task"${g.k != null ? ` data-k="${escHtml(String(g.k))}"` : ''}><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
+        G.tasks.push(`<div class="ab-task"${g.k != null ? ` data-k="${escHtml(String(g.k))}"` : ''} data-gi="${giFix ?? i % GS.length}"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
       }
       /* Heft (Mathe-Feinstufen): Aufgaben passender Schwierigkeit zuerst; S.stufe 0 = die leichtesten, 1 = die schwersten je Aufgabenart */
       if(typeof S.stufe === 'number' && G.tasks.length > 2){
@@ -12204,7 +12326,10 @@ function buildSheet0(limit){
   const legend = `<div class="ab-legend">${def.taf ? `<span class="ab-taf">${TAF_ICON} Hundertertafel</span>` : ''}${[...used].map(k => `<span>${abOp(k)} ${AB_OPS[k].t}</span>`).join('')}</div>`;
   const head = `<div class="ab-top"><h1>${escHtml(title)}</h1><div class="ab-meta"><div>Name: <span>${name ? escHtml(name) : ''}</span></div><div>Datum: <span></span></div></div></div>`;
   const info = ({L:L_INFO, W:W_INFO, U:U_INFO, G:G_INFO, H:H_INFO, ...SHEET_INFO})[sj]?.[key] || null;
-  const foot = (info ? `<p class="ab-foot">${escHtml(info.bp)}</p>` : '') + `<p class="ab-foot ab-lic">Stufenweise · stufenweise.app · CC BY-SA 4.0</p>`;
+  /* Wörterleiste beim Schreiben nach Bild (Prüfung 05.12.2026, H8): auf Papier fehlt „Kenne ich nicht“ – unten stehen die Wörter
+     der Seite (alphabetisch), abschaltbar unter „Wörterleiste“ */
+  const wbank = def.wbank && S.wbank !== false ? `<div class="ab-wbank"><b>Diese Wörter kommen vor:</b> ${[...new Set(sols.map(x => String(x).replace(/ \(.*$/, '')))].sort((a, b) => a.localeCompare(b, 'de')).map(w => `<span>${escHtml(w)}</span>`).join('')}</div>` : '';
+  const foot = wbank + (info ? `<p class="ab-foot">${escHtml(info.bp)}</p>` : '') + `<p class="ab-foot ab-lic">Stufenweise · stufenweise.app · CC BY-SA 4.0</p>`;
   const sol = S.sol && !def.mat ? `<div class="page sol"><div class="ab-top"><h1>Lösungen: ${escHtml(title)}</h1><div class="ab-meta"><div>Name: <span>${name ? escHtml(name) : ''}</span></div><div></div></div></div><ol>${sols.map(x => `<li>${escHtml(String(x))}</li>`).join('')}</ol></div>` : '';
   /* Hundertertafel zum Nachschauen als eigene Seite (Stefan, 23.11.; nur auf Wunsch) */
   const help = def.taf && S.taf ? `<div class="page hilfe">${tafHelp()}</div>` : '';
@@ -12457,7 +12582,7 @@ function buildLoesung(){
 /* Heft zur Förderzone: je Förderzone ein (oder zwei) passende Blätter, auf die Seite eingepasst */
 const zoneTaf = key => { const t = zoneToSheet(key); return !!(t && t.topic.startsWith('H:') && H_SHEETS[t.topic.slice(2)]?.taf); };
 const zoneBasis = key => !!zoneToSheet(key)?.topic.startsWith('B:');
-const heftZones = pid => TEST_IDS.flatMap(sj => zoneReport(pid, sj).zones).filter(z => { const t = zoneToSheet(z.key); return t && sheetTopics().some(([, o]) => o.some(([v]) => v === t.topic)); });
+const heftZones = pid => TEST_IDS.flatMap(sj => zoneReport(pid, sj).zones.filter(z => z.prio)).filter(z => { const t = zoneToSheet(z.key); return t && sheetTopics().some(([, o]) => o.some(([v]) => v === t.topic)); });
 /* Heftseiten bauen. specs: {t, ch, kind:'ueben'|'einstieg'|'kann'|'wdh', o:{Blatt-Optionen}, label, parts:[{t, ch, title}]}
    Ohne kind = ein volles Blatt wie bisher. Jedes Blatt wird neu gewürfelt, auf die Seite eingepasst; Lösungen kommen in it.sol. */
 const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;flex-direction:column}.hf-head{display:flex;align-items:center;gap:2.5mm;font-size:9.5pt;font-weight:700;color:#555;border-bottom:1px solid #bbb;padding-bottom:1.5mm;margin:-4mm 0 3mm;line-height:1.2}.hf-head .k{background:#222;color:#fff;border-radius:1.5mm;padding:.4mm 2.5mm}
@@ -12477,7 +12602,7 @@ const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;fl
 .ab-stufe{font-size:12pt;font-weight:600;color:#555;margin-left:2mm;white-space:nowrap}
 .hf-kis{margin-top:6mm;border:2px solid #222;border-radius:3mm;padding:3mm 5mm;break-inside:avoid}.hf-kis.kurz{display:flex;flex-wrap:wrap;align-items:center;gap:1mm 7mm;margin-top:3mm;padding:2mm 4mm}.hf-kis.kurz h2{width:100%;font-size:12pt}.hf-kis.kurz .hf-kis-row{padding:0;font-size:12pt;gap:2.5mm}.hf-kis h2{font-size:14pt;margin:0 0 1mm}.hf-kis-row{display:flex;align-items:center;gap:4mm;font-size:14pt;padding:1.5mm 0}.hf-kis-row .kb{width:8mm;height:8mm;border:2px solid #222;border-radius:1.5mm;flex:none}.hf-kis-row svg{width:8mm;height:8mm;flex:none}
 .hf-sub{font-size:14pt;margin:4mm 0 2mm;border-bottom:1.5px solid #999;padding-bottom:1mm}.hf-sub .ab-op{width:6mm;height:6mm;vertical-align:-1mm;margin-right:1.5mm}
-.hf-story{font-size:15pt;line-height:1.75;margin:0 0 5mm}.page.hf-fillp{display:flex;flex-direction:column}.hf-draw{flex:1 1 auto;min-height:45mm;border:1.5px dashed #888;border-radius:3mm;margin:1mm 0 3mm;padding:3mm 4mm;font-size:12pt;color:#555}.hf-draw .ab-op{width:6mm;height:6mm;vertical-align:-1.5mm;margin-right:1.5mm}.hf-lines{flex:1 1 auto;min-height:24mm;margin:0 0 3mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 11.5mm,#888 11.5mm,#888 11.8mm)}.hf-lines.lin-haus{background-image:linear-gradient(to bottom,transparent 16mm,#fff 16mm),linear-gradient(to right,#333 .3mm,transparent .3mm,transparent calc(100% - .3mm),#333 calc(100% - .3mm)),linear-gradient(to bottom,#333 .3mm,transparent .3mm,transparent 4.9mm,#333 4.9mm,#333 5.2mm,transparent 5.2mm,transparent 10.5mm,#333 10.5mm,#333 10.8mm,transparent 10.8mm,transparent 15.7mm,#333 15.7mm,#333 16mm,transparent 16mm);background-size:100% 22mm,100% 100%,100% 22mm;background-repeat:no-repeat round,no-repeat,no-repeat round}.hf-lines.lin-zwei{background-image:linear-gradient(to bottom,transparent 8.5mm,#999 8.5mm,#999 8.75mm,transparent 8.75mm,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 16mm;background-repeat:no-repeat round}.hf-lines.lin-eins{background-image:linear-gradient(to bottom,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 15mm;background-repeat:no-repeat round}.hf-rf{border-collapse:collapse;width:100%;font-size:13pt;margin:1mm 0 3mm}.hf-rf td,.hf-rf th{border:1.2px solid #222;padding:2mm 3mm}.hf-rf th{font-size:11pt;background:#f1ece1}.hf-rf td:nth-child(n+2),.hf-rf th:nth-child(n+2){width:22mm;text-align:center;font-size:16pt}
+.hf-story{font-size:15pt;line-height:1.75;margin:0 0 5mm}.page.hf-fillp{display:flex;flex-direction:column}.hf-draw{flex:1 1 auto;min-height:45mm;border:1.5px dashed #888;border-radius:3mm;margin:1mm 0 3mm;padding:3mm 4mm;font-size:12pt;color:#555}.hf-draw .ab-op{width:6mm;height:6mm;vertical-align:-1.5mm;margin-right:1.5mm}.hf-lines{flex:1 1 auto;min-height:24mm;margin:0 0 3mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 11.5mm,#888 11.5mm,#888 11.8mm)}.hf-lines.lin-haus{background-image:linear-gradient(to bottom,transparent 16mm,#fff 16mm),linear-gradient(to right,#333 .3mm,transparent .3mm,transparent calc(100% - .3mm),#333 calc(100% - .3mm)),linear-gradient(to bottom,#333 .3mm,transparent .3mm,transparent 4.9mm,#333 4.9mm,#333 5.2mm,transparent 5.2mm,transparent 10.5mm,#333 10.5mm,#333 10.8mm,transparent 10.8mm,transparent 15.7mm,#333 15.7mm,#333 16mm,transparent 16mm);background-size:100% 22mm,100% 100%,100% 22mm;background-repeat:no-repeat repeat,no-repeat,no-repeat repeat}.hf-lines.lin-zwei{background-image:linear-gradient(to bottom,transparent 8.5mm,#999 8.5mm,#999 8.75mm,transparent 8.75mm,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 16mm;background-repeat:no-repeat repeat}.hf-lines.lin-eins{background-image:linear-gradient(to bottom,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 15mm;background-repeat:no-repeat repeat}.hf-rf{border-collapse:collapse;width:100%;font-size:13pt;margin:1mm 0 3mm}.hf-rf td,.hf-rf th{border:1.2px solid #222;padding:2mm 3mm}.hf-rf th{font-size:11pt;background:#f1ece1}.hf-rf td:nth-child(n+2),.hf-rf th:nth-child(n+2){width:22mm;text-align:center;font-size:16pt}
 .abc-p{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm}.abc-p div{min-width:0;border:1.4px solid #222;border-radius:2mm;padding:1.5mm 1mm;text-align:center;min-height:37mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.abc-p b{font-size:19pt;display:block;line-height:1.1;white-space:nowrap}.abc-p b small{font-size:15pt;margin-left:1mm;font-weight:600}.abc-p svg{width:18mm;height:18mm}.abc-p .two svg{width:10mm;height:10mm}.abc-p .two span{display:flex;gap:.5mm}
 .ein-p{border-collapse:collapse;margin:6mm auto;font-size:15pt}.ein-p td,.ein-p th{border:1.2px solid #222;width:15.5mm;height:13mm;text-align:center}.ein-p th{background:#f1ece1}.ein-p td.q{font-weight:700;background:#faf6ee}`;
 /* Seitenrahmen im Heft: aus Band (Einstieg, Das kann ich schon …) und Fußzeilen der Seite werden Kopf- und Fußzeile.
@@ -12604,6 +12729,27 @@ async function heftPages(pid, specs, prog = () => {}){
     if(app.sheet.gross) return full(t, {...o, gross:false});   /* passt groß nicht einmal eine Aufgabe (z. B. lange Texte): diese Seite normal groß (Stefan 26.11.) */
     return r0;
   }
+  /* Beispiel ganz vorgemacht (grau): Einstieg und – seit der Prüfung vom 05.12.2026 (H1) – die erste Aufgabe jeder Aufgabenart,
+     die im Kapitel zum ersten Mal vorkommt. */
+  const bspFill = (t1, sol0) => { t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
+            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
+            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
+            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
+              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
+            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
+            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
+            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
+            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(sol0).trim()) : [];
+            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
+            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(sol0).replace(/ .*$/, ''))}</span>`;
+            else if(!fv && bx.length > 1 && sol0 != null && String(sol0).split(/\s*[;,]\s*/).length === bx.length){ const vs = String(sol0).split(/\s*[;,]\s*/); bx.forEach((b, i) => b.innerHTML = `<span class="ab-bsp-v">${escHtml(vs[i])}</span>`); }   /* mehrere Kästen: jede Lösung in ihren Kasten (H1) */
+            else if(!fv && !rw.length && sol0 && sol0 !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(sol0)}</b></div>`); };
+  const chArt = {};   /* Aufgabenarten je Kapitel, die schon vorgemacht sind */
+  const newArts = (r, sp, ch, only) => { if(ch === undefined || sp.t.topic.startsWith('B:')) return;
+    const seen = chArt[ch] ||= new Set(), tp = sp.t.topic + '|' + (sp.o?.paket || '');
+    [...r.pg.querySelectorAll('.ab-task')].slice(0, only || 999).forEach((t, i) => { if(t.dataset.gi == null) return; const id = tp + '#' + t.dataset.gi; if(seen.has(id)) return; seen.add(id); const so = String(r.sol[i] ?? '').trim();
+      if(so.length > 15 && t.textContent.includes(so)) return;   /* freie Antwort wie „Male ein Bild dazu“: kein Beispiel mit „Lösung: <derselbe Satz>“ */
+      if(!t.classList.contains('ab-bsp') && r.sol[i] != null) bspFill(t, r.sol[i]); }); };
   async function fixed(t, o, n, deco){   /* bis n Aufgaben, so viele ganze Reihen, wie auf die Seite passen.
        Große Aufgaben nur, wenn die Seite damit mindestens zu drei Vierteln voll wird; sonst normale Größe, wenn die voller ist. */
     let best = null, last = null;
@@ -12639,18 +12785,7 @@ async function heftPages(pid, specs, prog = () => {}){
           const top = r.pg.querySelector('.ab-top'), t1 = r.pg.querySelector('.ab-task');
           top.insertAdjacentHTML('beforebegin', band('Einstieg', ch));
           r.pg.querySelector('.ab-legend')?.insertAdjacentHTML('afterend', `<p class="hf-intro"><b>So geht es:</b> ${demo ? 'Die erste Aufgabe ist schon gemacht (grau). Mach die anderen Aufgaben genauso.' : 'Die erste Aufgabe ist ein Beispiel. Sie ist schon gelöst. Mach die anderen Aufgaben genauso.'}</p>`);
-          if(!demo && t1){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = r.sol[0] != null && !/[;,]/.test(String(r.sol[0])) && r.sol[0] !== '–', fl = t1.querySelector('[data-fill]');
-            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
-            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
-            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
-              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
-            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
-            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
-            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
-            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(r.sol[0]).trim()) : [];
-            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
-            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
-            else if(!fv && !rw.length && r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
+          if(!demo && t1){ bspFill(t1, r.sol[0]); newArts(r, s, ch, 1); }
         });
         items.push({title:`Einstieg: ${r.title}`, base: r.title, kind:'einstieg', html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       } else if(s.kind === 'kann'){
@@ -12689,6 +12824,8 @@ async function heftPages(pid, specs, prog = () => {}){
         items.push({title:`Wiederholung: Kapitel ${parts.map(p => p.ch + 1).join(' und ')}`, kind:'wdh', html: inner, sol});
       } else {
         const r = await full(s.t, s.o);
+        if(s.kind === 'ueben'){ newArts(r, s, ch);   /* Beispiel braucht etwas Platz: passt die Seite dann nicht mehr ohne Verkleinern, eine Reihe weniger */
+          if(r.pg.querySelector('.ab-bsp') && await tooTight(r.pg.innerHTML)) for(const m of counts(tasksOf(r).length, colsOf(r)).slice(1)){ trim(r, m); if(!(await tooTight(r.pg.innerHTML))) break; } }
         if(s.label) r.pg.querySelector('h1')?.insertAdjacentHTML('beforeend', `<small class="ab-stufe">· ${escHtml(s.label)}</small>`);
         items.push({title: r.title + (s.label ? ` (${s.label})` : ''), base: r.title, ...(s.kind ? {kind: s.kind} : {}), ...(s.kind === 'ueben' ? {spec: {t: s.t, o: s.o || {}, label: s.label}} : {}), html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       }
@@ -12760,7 +12897,7 @@ const heftFach = (pid, H = app.heft) => { const ss = heftSubjects(pid); return s
 /* Fortsetzungsgeschichten passend zur Themenwelt (Backlog Z4): Heft für einen Bereich nach dessen Welt, sonst nach der Welt des Kindes */
 function heftStoryKeys(pid, BR){ const p = kids().find(k => k.id === pid), w = BR ? BR.welt : WORLDS[p?.world] ? p.world : WORLDS[settings.world] ? settings.world : 'HS', ks = Object.keys(STORIES).filter(k => !STORIES[k].w || STORIES[k].w.includes(w)); return ks.length ? ks : Object.keys(STORIES); }
 const ZB_ANW = {zaehlen:'plus', zahlenstrahl:'vergleich', zerlegen:'ergaenzen', ergaenzen:'ergaenzen', unterschied:'vergleich'};   /* Zahlbegriff → Art der Sachaufgaben fürs „Anwenden“ */
-const heftStoryOk = c => /^(L:L([6-9]|1[0-2])|W:W([5-9]|1[01]))$/.test(c.t.topic);   /* Geschichte nur, wenn die Förderzone schon bei „Sätze verstehen“ bzw. W5/W6 liegt */
+const heftStoryOk = c => /^(L:L([7-9]|1[0-2])|W:W([5-9]|1[01]))$/.test(c.t.topic);   /* Geschichte erst ab Förderzone „Texte erschließen“ (L7) bzw. W5/W6 – für L6 sind die Teile zu lang (Prüfung 05.12.2026, H5) */
 const chTaf = c => c.t.topic.startsWith('H:') && !!H_SHEETS[c.t.topic.slice(2)]?.taf;
 function heftPlan(pid, H = app.heft){
   const bereich = heftWeg(H) === 'bereich', BR = bereich ? heftBer(H) : null;   /* für einen Bereich: die gewählten Stufen sind die Kapitel, alle gleich gewichtet */
@@ -12828,7 +12965,10 @@ async function heftMake(pid){
       /* Aufgabenarten nacheinander: erst mehrere Seiten der einen Art, dann der anderen (Stefan 29.11.2026); Stufe läuft je Art von leicht nach schwer */
       const K = mat ? 1 : heftKinds(c.t), split = K > 1 && mU >= K;
       for(let i = 0; i < (mat ? p : mU); i++){
-        const k = split ? Math.floor(i*K/mU) : null, i0 = split ? Math.ceil(k*mU/K) : 0, n = split ? Math.ceil((k + 1)*mU/K) - i0 : mU;
+        /* Feinstufen (mit Bild → selbst zeichnen → im Kopf) nur über die normalen Übungsseiten verteilen: „Entdecken“/„Anwenden“ am Ende
+           ersetzen sonst gerade die „im Kopf“-Seiten (Prüfung 05.12.2026) */
+        const nSp = !mat && mU >= 4 ? (/^M:(plus|minus)$/.test(c.t.topic) ? 1 + (pkKinds(c.t.topic === 'M:plus' ? '+' : '−', c.t.zr || 20).includes('paeckchen') ? 1 : 0) : /^M:/.test(c.t.topic) && ZB_ANW[c.t.topic.slice(2)] ? 1 : 0) : 0;
+        const k = split ? Math.floor(i*K/mU) : null, i0 = split ? Math.ceil(k*mU/K) : 0, n = split ? Math.ceil((k + 1)*mU/K) - i0 : Math.max(1, mU - nSp);
         let o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})};
         /* Seitenrhythmus (Backlog X5): Plus/Minus-Kapitel enden mit „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben) */
         const pm = /^M:(plus|minus)$/.test(c.t.topic) && !mat && mU >= 4, opx = c.t.topic === 'M:plus' ? '+' : '−';
@@ -12958,7 +13098,7 @@ function renderHeft(){
     <label class="row">Drucken als <select id="hf-druck">${Object.entries(HEFT_DRUCK).map(([k, d]) => `<option value="${k}" ${k === (H.druck || 'a4') ? 'selected' : ''}>${d.name}</option>`).join('')}</select></label>
     ${H.druck && H.druck !== 'a4' && H.items.length ? `<p class="note hf-bk-note"><b>Als Heft drucken:</b> beidseitig, an der kurzen Kante wenden${H.druck === 'a3' ? ', Papier A3' : ', Papier A4'}. Dann die Bögen zusammen in der Mitte falten und heften. ${(() => { const n = heftTotal(H), b = Math.ceil(n/4); return `${b} ${b === 1 ? 'Bogen' : 'Bögen'}${n % 4 ? `, ${4 - n % 4} Seite${4 - n % 4 === 1 ? '' : 'n'} bleib${4 - n % 4 === 1 ? 't' : 'en'} leer` : ''}.`; })()}</p>` : ''}
     <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn primary" id="hf-print" ${H.items.length ? '' : 'disabled'}>${icon('print')}${prLabel('Heft drucken', 1)}</button>${pdfBtn('hf', !H.items.length)}<button class="icon-btn" id="hf-save" ${H.items.length ? '' : 'disabled'}>${icon('check')}<span style="display:inline">Als Datei speichern</span></button>${H.items.length ? `<button class="icon-btn" id="hf-clear">Heft leeren</button>` : ''}</div>${printHint(1)}
-    ${H.items.some(it => it.sol?.length) ? `<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn" id="hf-sol-print">${icon('print')}${prLabel('Lösungsheft drucken', 1)}</button>${pdfBtn('hf-sol')}<button class="icon-btn" id="hf-sol-save">${icon('check')}<span style="display:inline">Lösungsheft speichern</span></button></div>` : ''}
+    ${H.items.some(it => it.sol?.length) ? `<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn" id="hf-sol-print">${icon('print')}${prLabel('Lösungsheft drucken', 1)}</button>${pdfBtn('hf-sol')}<button class="icon-btn" id="hf-sol-save">${icon('check')}<span style="display:inline">Lösungsheft speichern</span></button></div><p class="note">Tipp: Leg das Lösungsheft als <b>Kontrollstation</b> an einen festen Platz. Nach jeder Seite vergleicht das Kind dort selbst (gleiche Seitenzahl) und hakt ab.</p>` : ''}
     <p class="note">Das Heft hat ein Titelblatt (mit dem Namen des Kindes oder einer leeren Namenszeile). Auf den Seiten stehen keine Namenszeilen und keine Lösungen, dafür Seitenzahlen. Die Lösungen gibt es als eigenes Lösungsheft für dich. Einzelne Blätter sammelst du unter „Blattsammlung“. Das Heft wird auf diesem Gerät gemerkt, bis du es leerst. Stehen beim Drucken oben und unten Datum und Internetadresse: im Druckdialog „Kopf- und Fußzeilen“ ausschalten.</p></div>
     <iframe id="sh-frame" title="Vorschau Arbeitsheft"></iframe>`);
   app.heftDoc = buildHeft();
@@ -13014,6 +13154,7 @@ function renderSheets0(keep){
     ${isM && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'unterschied', 'sach', 'rechner', 'malen', 'zerlegen'].includes(key) && !(['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach') ? (DRAW_KEYS.includes(key) ? `<label class="row">Materialbilder ${sel('sh-matm', [['bild', 'bei allen Aufgaben'], ['zeichnen', '1. Aufgabe vorgegeben, dann selbst zeichnen'], ['ohne', 'ohne']], !S.mat ? 'ohne' : S.draw ? 'zeichnen' : 'bild')}</label>` : `<label class="row cb"><input type="checkbox" id="sh-mat" ${S.mat ? 'checked' : ''}> mit Materialbildern</label>`) : ''}
     ${S.mat && !S.draw && ((S.topic === 'M:minus' && S.zr <= 20) || (S.topic === 'M:ueber10' && S.wop !== 'add')) ? `<label class="row">Minus im Bild ${sel('sh-mstrich', [['gezeigt', 'Wegstreichen schon eingezeichnet'], ['selbst', 'nur Ausgangsmenge – selbst streichen']], S.mstrich || 'gezeigt')}</label>` : ''}
     ${S.topic === 'M:minus' && S.mat && !S.draw && S.zr >= 100 && S.ue !== 'ohne' ? `<label class="row cb"><input type="checkbox" id="sh-tausch" ${S.tausch ? 'checked' : ''}> Zehnerübergang: Umtausch schon im Bild zeigen</label>` : ''}
+    ${W_SHEETS[S.topic.slice(2)]?.wbank && S.topic.startsWith('W:') ? `<label class="row cb"><input type="checkbox" id="sh-wbank" ${S.wbank !== false ? 'checked' : ''}> Wörterleiste unten („Diese Wörter kommen vor“)</label>` : ''}
     ${S.topic === 'L:L2' ? `<label class="row">Schrift ${sel('sh-case', [['up', 'nur Großbuchstaben'], ['mixed', 'Groß- und Kleinschreibung']], S.lcase ? 'mixed' : 'up')}</label>` : ''}
     ${LD ? `${LD.zrs ? `<label class="row">Zahlenraum ${sel('sh-lzr', LD.zrs.map(z => [z, `bis ${z}${key === 'geld' ? ' €' : ''}`]), LD.zrs.includes(S.zr) ? S.zr : LD.zrs[0])}</label>` : ''}
       ${LD.kts.length > 1 ? `<label class="row">Aufgaben ${sel('sh-kt', LD.kts.map(k => [k, LD.ktn?.[k] || LK[k]]), lkt)}</label>` : ''}
@@ -13108,6 +13249,7 @@ function sheetChange(e){
   if(t.id === 'sh-wart') S.wart = t.value;
   if(t.id === 'sh-zstep') S.zstep = t.value === 'mix' ? 'mix' : +t.value;   /* Backlog X3 */
   if(t.id === 'sh-case') S.lcase = t.value === 'mixed';
+  if(t.id === 'sh-wbank') S.wbank = t.checked;
   if(t.id === 'sh-mat'){ S.mat = t.checked; S.draw = false; }
   if(t.id === 'sh-matm'){ S.mat = t.value !== 'ohne'; S.draw = t.value === 'zeichnen'; }
   if(t.id === 'sh-gcent') S.gcent = t.value;
@@ -13262,7 +13404,7 @@ function renderMap(){
   $('#controls').innerHTML = toolBtn({id:'map-home', ic:'home', label:'Zur Startseite', primary:true});
 }
 /* ---------- Berichte ---------- */
-const REPORT_CSS = SHEET_CSS + `@page{size:A4;margin:12mm}@media print{.page{width:186mm;padding:0}}.wk-days{display:flex;gap:4mm;align-items:flex-end;margin:4mm 0 2mm}.wk-day{display:flex;flex-direction:column;align-items:center;gap:1mm;width:18mm}.wk-bar{height:28mm;width:10mm;background:#f1ece1;border-radius:2mm;display:flex;align-items:flex-end;overflow:hidden}.wk-bar i{display:block;width:100%;background:#2f5ea8}.wk-day small{color:#555}.wk-tab{border-collapse:collapse;width:100%;font-size:11pt}.wk-tab th,.wk-tab td{border:1px solid #999;padding:1.5mm 2mm;text-align:left}.wk-tab th{background:#f1ece1}.wk-notes{height:35mm;border:1px solid #999;border-radius:2mm}.rp h2{font-size:15pt;margin:6mm 0 2mm;border-bottom:1.5px solid #222;padding-bottom:1mm}.rp h3{font-size:12.5pt;margin:4mm 0 1mm}.rp p,.rp li{font-size:11pt;line-height:1.45}.rp table.mx{border-collapse:collapse;margin:2mm 0;font-size:10pt}.rp table.mx td,.rp table.mx th{border:1px solid #bbb;padding:1mm 2mm;text-align:center}.rp table.mx th{background:#f0f0f0}.rp .z{background:#fff4e2;border-left:3px solid #e8890c;padding:2mm 3mm;margin:2mm 0}.rp .note{font-size:9pt;color:#666}
+const REPORT_CSS = SHEET_CSS + `@page{size:A4;margin:12mm}@media print{.page{width:186mm;padding:0}}.wk-days{display:flex;gap:4mm;align-items:flex-end;margin:4mm 0 2mm}.wk-day{display:flex;flex-direction:column;align-items:center;gap:1mm;width:18mm}.wk-bar{height:28mm;width:10mm;background:#f1ece1;border-radius:2mm;display:flex;align-items:flex-end;overflow:hidden}.wk-bar i{display:block;width:100%;background:#2f5ea8}.wk-day small{color:#555}.wk-tab{border-collapse:collapse;width:100%;font-size:11pt}.wk-tab th,.wk-tab td{border:1px solid #999;padding:1.5mm 2mm;text-align:left}.wk-tab th{background:#f1ece1}.wk-notes{height:35mm;border:1px solid #999;border-radius:2mm}.rp h2{font-size:15pt;margin:6mm 0 2mm;border-bottom:1.5px solid #222;padding-bottom:1mm}.rp h3{font-size:12.5pt;margin:4mm 0 1mm}.rp p,.rp li{font-size:11pt;line-height:1.45}.rp table.mx{border-collapse:collapse;margin:2mm 0;font-size:10pt}.rp table.mx td,.rp table.mx th{border:1px solid #bbb;padding:1mm 2mm;text-align:center}.rp table.mx th{background:#f0f0f0}.rp .z{background:#fff4e2;border-left:3px solid #e8890c;padding:2mm 3mm;margin:2mm 0}.z,table.mx,.rp p{break-inside:avoid}.rp .note{font-size:9pt;color:#666}
 .lk-route{break-inside:avoid;margin:0 0 5mm}.lk-route h3{display:flex;align-items:center;gap:2mm;font-size:13pt;margin:0 0 2mm}.lk-route h3 b{display:inline-flex;min-width:9mm;height:7mm;border-radius:2mm;background:#222;color:#fff;font-size:9pt;align-items:center;justify-content:center;padding:0 1.5mm}
 .lk-since{font-size:7.5pt;color:#1f7a45;font-weight:700}.lk-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2mm}.lk-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1mm;font-size:9.5pt}.lk-dot{width:9mm;height:9mm;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:1.5px solid #999;color:#999}.lk-st.ok .lk-dot,.lk-dot.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}.lk-st.now .lk-dot,.lk-dot.now{background:#e8890c;border-color:#e8890c;color:#fff}.lk-tag{font-size:8pt;font-weight:700;color:#9a5a10}.lk-self{font-size:8.5pt;color:#444}.lk-none{font-size:9pt;color:#888}.lk-legend{display:flex;gap:4mm;align-items:center;font-size:10pt}.lk-legend .lk-dot{width:6mm;height:6mm;font-size:8pt}`;
 function mxTable(pid, subj){
@@ -13597,7 +13739,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '1.1.0.2612041831 · Testversion 5e3a073 · 04.12.2026';
+const APP_VERSION = '1.1.0.2612062122 · Testversion 29b3d24 · 06.12.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
@@ -13771,6 +13913,12 @@ $('#dlg-stats').addEventListener('click', async e => {
   if(e.target.closest('#stats-heft')){ $('#dlg-stats').close(); openHeftZone(statsId); return; }
   if(e.target.closest('#class-csv')){ saveFile(`stufenweise-klasse-${new Date().toISOString().slice(0, 10)}.csv`, classCsv()); return; }
   const op = e.target.closest('[data-open]'); if(op){ statsId = op.dataset.open; renderStats(); $('#stats-body').scrollTop = 0; return; }
+  const prr = e.target.closest('[data-prio-reset]'); if(prr){ const P = data.profiles.find(p => p.id === statsId); if(P?.prio) delete P.prio[prr.dataset.prioReset]; saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
+  const pv = e.target.closest('[data-prio]');
+  if(pv){ const [sj, ...kk] = pv.dataset.prio.split('|'), key = kk.join('|'), P = data.profiles.find(p => p.id === statsId); if(!P) return;
+    const cur = zoneReport(statsId, sj).zones.filter(z => z.prio).map(z => z.key), next = pv.checked ? [...new Set([...cur, key])] : cur.filter(k => k !== key);
+    P.prio ??= {}; if(next.length) P.prio[sj] = next; else delete P.prio[sj];
+    saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
   const mx = e.target.closest('[data-mx]');
   if(mx){ const key = mx.dataset.mx, m = matrixOf(statsId), c = m[key]; const nxt = !c ? 'erreicht' : c.quelle === 'abgeleitet' ? 'erreicht' : {erreicht:'teilweise', teilweise:'nicht', nicht:null}[c.status];
     if(nxt === null){ delete m[key]; (data.mhist[statsId] ??= []).push({date: Date.now(), key, status:'nicht', quelle:'lehrkraft', sum:'Einstufung entfernt'}); } else setCell(statsId, key, {status:nxt, quelle:'lehrkraft', sum:'von der Lehrkraft gesetzt'});
@@ -13817,7 +13965,7 @@ $('#help-content').innerHTML = [
   ['settings','Dieses Gerät','Beim ersten Start fragt Stufenweise einmal: Tafel (nur Unterricht, nichts wird gespeichert), Lehrergerät (alle Funktionen) oder Schülergerät (Üben, Testen, Materialkiste; PIN Pflicht, im Menü ⋯ sehen Kinder nur „Vollbild“ und „Lehrkraft“). Ändern: Einstellungen → Allgemein → Dieses Gerät → „Rolle ändern“. Die Rolle gehört zum Gerät und kommt nicht mit in Sicherung oder QR-Umzug.'],
   ['settings','Anzeigegröße','Im Menü ⋯ mit A− und A+ (80 bis 120 %) oder unter Einstellungen → Allgemein → Dieses Gerät. Standard 100 %. Gilt nur für dieses Gerät, auch in der App vom Home-Bildschirm. Arbeitsblätter und Ausdrucke bleiben gleich.'],
   ['lock','Lehrkraft-PIN','In den Einstellungen eine 4-stellige PIN festlegen. Dann sind Lernstand, Tests, Arbeitsblätter, Berichte, Einstellungen und das Anlegen von Kindern geschützt. Nach der Eingabe bleibt der Bereich 20 Minuten offen.'],
-  ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind; der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz; Kinder, die sie noch nicht lesen können, brauchen beim ersten Mal eine kurze Erklärung.'],
+  ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind; der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz. So testen alle gleich: Aufgaben dürfen vorgelesen werden (im Mathe-Test wird Lesen nicht geprüft); nicht erklären, nicht vormachen, kein eigenes Material. Wirkt ein Kind erschöpft, brecht ab – Getestetes bleibt gespeichert.'],
   ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung), Förderzone mit Begründung und Beobachtungen, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und die letzte Startrunde, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
   ['print','Arbeitsblätter und Berichte','Das Drucker-Symbol oben öffnet den Arbeitsblatt-Generator (Mathe mit Material, Uhr, Lesen, Schreiben – passend zur Förderzone oder frei, mit Lösungsblatt). Wählbar sind unter anderem „Große Aufgaben“ und bei Mathe „Materialbilder: 1. Aufgabe vorgegeben, dann selbst zeichnen“; die Einstellungen bleiben auf diesem Gerät gespeichert. Mit „Zur Blattsammlung“ sammelst du mehrere Blätter und druckst sie zusammen, jedes mit seinem Lösungsblatt. Ein Arbeitsheft mit Deckblatt, Kapiteln und Seitenzahlen stellt der Heft-Assistent zusammen: für ein Kind passend zur Förderzone oder für einen Bereich (Stufen von … bis …) ohne Kind und Test; Übungsseiten lassen sich danach austauschen. Unter „Basis“ stehen Blätter für Kinder, die noch nicht sicher zählen: Gleiches finden, Sortieren, eins zu eins zuordnen, mehr und weniger, Größen, Muster, Formen, Richtungen; die erste Aufgabe jeder Art ist vorgemacht, auf Wunsch mit Mustern statt Farben für den Schwarz-Weiß-Drucker. Gewählt wird in drei Schritten: Fach, Bereich, Blatt; „Zuletzt benutzt“ hilft beim Wiederfinden. Beim Bereich „Legeblätter“ jedes Fachs gibt es Blätter in Originalgröße zum Drauflegen: Zehner- und Zwanzigerfeld, Zahlenstrahl, Hunderterfeld, Stellentafel, Zifferblatt, Preise, Sortierunterlage, Zuordnungsleiste, Musterstreifen, Anlaute, Wörter, Silben und Buchstabenkarten. Im Lernstand druckt „Bericht drucken“ einen Lernstandsbericht für die ILEB, eine Elterninfo in einfacher Sprache oder die Lernlandkarte zum Ankreuzen im Schülergespräch.'],
   ['target','Geführte Oberfläche','Nach dem Test sieht jedes Kind nur seine Bereiche und Stufen (★ = Förderzone). In den Einstellungen wählst du für alle oder für einzelne Kinder: nur die Förderzone, Förderzone und Geschafftes oder alles. Übt ein Kind 10 Aufgaben mit mindestens 9 richtig, bietet die App einen Kurztest an; klappt er, öffnet sich die nächste Stufe. „Alles zeigen“ unten in der Leiste blendet mit PIN alle Bereiche ein.'],
