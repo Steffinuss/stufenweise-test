@@ -336,6 +336,7 @@ body.screening .toolbar{visibility:hidden}
 }
 @media(max-width:760px){
   .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .shell>main{grid-row:2}   /* Fehler (Stefan 07.12.2026): Ohne Leiste (Startseite, Konzentrationsmodus) rutschte main in die obere Zeile und war nur halb so hoch wie der Bildschirm */
   .rail{flex-direction:row;width:auto;padding:8px 8px 0;overflow-x:auto;overflow-y:hidden}
   .brand{display:none}
   #modes{flex-direction:row}
@@ -14160,7 +14161,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '1.1.0.2612071656 · Testversion 3a03187 · 07.12.2026';
+const APP_VERSION = '1.1.0.2612071727 · Testversion 7dc11f5 · 07.12.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
