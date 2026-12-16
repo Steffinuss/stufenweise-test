@@ -5,10 +5,23 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.47.1 – 16.12.2026
+
+Fehlerbehebungen, freigegeben auf Stefans Auftrag vom 16.12.2026, 12:45 („Ist alles klar, kannst du direkt bauen und freigeben“; Rückfragen per Auswahl 12:48). Enthält auch das Vormachen mit Hand und den Uhr-Start vom 15.12.
+
 Rückmeldung Stefan 15.12.2026, 11:27/11:28 (Bildschirmfotos aus 0.47.0):
 
 - **Vormachen mit Hand (Mathe und Deutsch):** Bisher setzte das Vormachen nach 1,8 s die Lösung auf einmal ein („Der Zeiger springt nur plötzlich, ohne dass man wirklich sieht, was zu tun ist“). Jetzt macht dieselbe Hand wie in Basis jede Handlung einzeln vor und tippt zum Schluss auf „Prüfen“: Antwort antippen, Buchstabe für Buchstabe tippen (auch Großbuchstaben mit ⇧ und Buchstaben-Kärtchen), Zahlen Ziffer für Ziffer eintragen, Felder der Hundertertafel antippen oder Lücken füllen, Wörter zum Satz legen. **Uhr:** Die Hand fasst den kurzen Zeiger und zieht ihn zur Stunde, dann den langen Zeiger langsam zu den Minuten (der kurze wandert mit).
 - **Fehler behoben: Uhr stellen begann immer auf 12 Uhr,** und „Prüfen“ ging erst nach einer Bewegung – bei „Stelle die Uhr auf 12 Uhr“ musste man erst sinnlos drehen. Die Uhr beginnt jetzt auf einer anderen vollen Stunde, nie auf der Lösung, und „Prüfen“ geht jederzeit (Üben und Test).
+
+Rückmeldung Stefan 16.12.2026, 12:45 (Fehler-Chat, Bildschirmfotos aus 0.47.0):
+
+- **Fehler behoben: Geld legen – Antippen legte ein Teil zurück.** Kinder tippen beim Nachzählen oft auf schon gelegte Scheine und Münzen; dann verschwanden sie wieder. Jetzt legt Antippen nichts mehr zurück, in Geld üben und im Test („Lege … €“). Zurück geht nur durch Wegziehen vom Tisch oder mit „Zurück“ (letztes Teil). In „Frei legen“ (Materialkiste, Unterricht) wählt Antippen weiter nur aus.
+- **Fehler behoben: Fahrplan mit unrealistischem Schulbeginn.** Die Frage „Du musst um 7:28 in der Schule sein …“ nannte minutengenaue Zeiten. Der Schulbeginn endet jetzt immer auf 0 oder 5 (z. B. 7:30); die Buszeiten bleiben minutengenau. Weiterhin ist genau ein Bus der letzte pünktliche (Lese-Werkstatt, Test und Arbeitsblätter).
+- **Fehler behoben: Datum beim Testen galt für ganz Mathe.** Nach Mathe Teil 1 stand auch bei Teil 2 „zuletzt heute“. Jetzt hat jeder Einzeltest sein eigenes Datum (Mathe Teil 1, Teil 2, Lese-Test, Schreib-Test, Basis Teil 1–3). Für ältere Daten nimmt Stufenweise das Datum aus dem Verlauf der Testergebnisse dieses Teils; Nachtest und „Nächste Stufe probieren“ zählen dabei nicht.
+- **Abgebrochenen Test fortsetzen (Stefan 16.12.2026):** Wird ein Test abgebrochen, steht er auf „Welcher Test?“ als „unvollständig · zuletzt …“ (orange umrandet). Antippen fragt: **Fortsetzen** (es geht nach den schon getesteten Stufen weiter, keine Stufe kommt doppelt; das Kind sieht „Wir machen da weiter, wo wir aufgehört haben.“) oder **Neu beginnen** (alle Stufen dieses Teils von vorn). Der Test sucht beim Fortsetzen vom selben Ausgangsstand aus wie beim Start. Neuer Test `test_fortsetzen`.
 
 ## 0.47.0 – 15.12.2026
 
