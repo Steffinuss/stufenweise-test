@@ -8333,7 +8333,7 @@ function renderDiag(){
   if(!d.started){
     $('#equation').innerHTML = `<span class="screen-step">${title}${d.re ? ' · Nachtest' : ''}</span>`;
     $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>${d.resumed ? 'Wir machen da weiter, wo wir aufgehört haben.' : 'Gleich kommen ein paar Aufgaben.'}</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Es gibt keine Noten. Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>${d.resumed ? 'Wir machen da weiter, wo wir aufgehört haben.' : 'Gleich kommen ein paar Aufgaben.'}</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'d-start', ic:'next', label:'Los geht’s', primary:true}) + '<span class="sep"></span>' + toolBtn({id:'d-close', ic:'close', label:'Abbrechen'});
     setHint(''); return;
   }
@@ -14618,7 +14618,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.49.0.2612171158 · Testversion ffbc216 · 17.12.2026';
+const APP_VERSION = '0.49.0.2612171335 · Testversion 7e0a19e · 17.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
