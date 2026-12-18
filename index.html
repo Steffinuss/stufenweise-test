@@ -36,6 +36,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.35;cursor:default;box-shadow:none}
 .primary,button.primary:hover:not(:disabled){background:var(--dark);color:#fff}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Fokus-Rahmen nur bei Bedienung mit der Tastatur (Tab/Pfeile → body.kbd). Safari auf dem iPad zeigt ihn sonst beim Öffnen von Fenster und Menü am ersten Knopf („Aktualisieren“, „Rückmeldung geben“) – Stefan 18.12.2026. Eigene Feld-Markierungen (Rand statt outline) bleiben. */
+body:not(.kbd) :focus-visible{outline:none}
 [hidden]{display:none!important}
 select,input{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 input:focus{border-color:var(--ink);outline:none}
@@ -14618,7 +14620,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.49.0.2612171552 · Testversion f4e66c4 · 17.12.2026';
+const APP_VERSION = '0.49.0.2612180919 · Testversion de2c14c · 18.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
