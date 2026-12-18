@@ -14624,7 +14624,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.49.0.2612181139 · Testversion f5509cb · 18.12.2026';
+const APP_VERSION = '0.49.0.2612181145 · Testversion 1370b9c · 18.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
@@ -14701,8 +14701,12 @@ var UPD = {last:0, found:null, later:null};   /* var: render() kann schon vorher
 async function checkUpdate(manual){
   UPD.last = Date.now();
   let j = null;
-  try{ const r = await fetch(`version.json?t=${Date.now()}`, {cache:'no-store'}); if(r.ok) j = await r.json(); }catch{}
-  if(!j?.version){ if(manual) toast('Die Version konnte gerade nicht geprüft werden (keine Verbindung?).'); return; }
+  /* zweiter Versuch nach kurzer Pause: Nach dem Aufwachen scheitert auf dem iPad oft die erste Anfrage (Stefan 18.12.2026) */
+  for(let k = 0; k < 2 && !j?.version; k++){
+    if(k) await new Promise(r => setTimeout(r, 1200));
+    try{ const r = await fetch(`version.json?t=${Date.now()}`, {cache:'no-store'}); if(r.ok) j = await r.json(); }catch{}
+  }
+  if(!j?.version){ if(manual){ toast('Die Version konnte gerade nicht geprüft werden. Die App wird trotzdem frisch geladen …'); setTimeout(() => doUpdate(true), 1500); } return; }
   if(verNewer(j.version, APP_VERSION)){ UPD.found = j; if(manual || UPD.later !== j.version) showUpdateBar(manual); if(manual) doUpdate(); return; }
   /* Von Hand gesucht und nichts Neues: trotzdem frisch laden (wie Cmd-R). Auf dem iPad gibt es als App vom Home-Bildschirm
      keinen Neu-laden-Knopf; manchmal hält der Browser noch die alte Fassung (Stefan 18.12.2026). */
