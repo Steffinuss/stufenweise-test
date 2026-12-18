@@ -40,7 +40,7 @@ button:disabled{opacity:.35;cursor:default;box-shadow:none}
 body:not(.kbd) :focus-visible{outline:none}
 /* iPad/iPhone-App vom Home-Bildschirm: Seit iPadOS 26 legt das System oben eine weiche Unschärfe über den Rand (unter und knapp unter der Statusleiste). Inhalt deshalb etwas tiefer beginnen lassen (Stefan 18.12.2026). */
 body.ios-app .shell{box-sizing:border-box;padding-top:var(--ios-top,22px)}
-body.ios-app .test-banner{top:calc(var(--ios-top,22px) + 10px)!important;border-radius:10px!important}
+body.ios-app .test-banner{top:calc(var(--ios-top,22px) + 20px)!important;border-radius:10px!important}
 [hidden]{display:none!important}
 select,input{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 input:focus{border-color:var(--ink);outline:none}
@@ -14623,7 +14623,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.49.0.2612181051 · Testversion 0d8bac7 · 18.12.2026';
+const APP_VERSION = '0.49.0.2612181054 · Testversion d9224bd · 18.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
