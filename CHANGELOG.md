@@ -5,7 +5,20 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-Nichts.
+Rückmeldungen von Stefan zu 0.51 (22.12.2026, 15:47 bis 16:00).
+
+- **Fehler behoben (Auswahl):** Der Rahmen um die gewählte Antwort war auf großen Flächen unten abgeschnitten.
+- **Auswahl ruhiger:** Die gewählte Antwort ist hellblau mit blauem Rahmen statt schwarz. Ist sie richtig, bleibt sie blau und bekommt einen Haken.
+- **Fehler behoben (Übungsrunde):** Wechselt man links in der Leiste oder bei den Stufen oben zu einer anderen Aufgabenart, beginnt die Runde neu. Vorher lief die Leiter weiter.
+- **Fehler behoben (Lesen L6):** Glas, Tasse und die anderen Dinge stehen wirklich auf dem Tisch oder auf dem Boden. Stift und Lupe liegen.
+- **Neue Bilder:** Nest (leer auf einem Ast, vorher konnte es auch „Eier“ heißen) und Zwanzigerfeld im Unterricht (Punkte mit Abstand zum Rand).
+- Leiste in Deutsch etwas breiter, „Schüttelsätze“ lief über den Rand.
+
+## 0.51.2 – 22.12.2026
+
+Freigegeben auf Stefans „Doppelte Uhrzeit korrigieren, als 0.51.2 freigeben“ (22.12.2026, 15:44).
+
+- **Fehler behoben (Texte schreiben W7–W10, „Welches Wort fehlt?“):** Es passt immer nur ein Wort. Vorher standen manchmal 17 Uhr und 18 Uhr zur Auswahl; dasselbe gab es bei „Ich bin pünktlich/zuverlässig“, „Ich kann gut malen/rechnen“ und „Es ist warm/spannend“.
 
 ## 0.51.1 – 22.12.2026
 
